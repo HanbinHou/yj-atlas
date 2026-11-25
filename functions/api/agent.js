@@ -1,0 +1,453 @@
+// POST /api/agent — 站内导览助手
+// 生产环境变量：DEEPSEEK_API_KEY（必填）、DEEPSEEK_MODEL（可选）
+// 本地开发放在 .dev.vars 里
+
+const TYPE_LABEL = {
+  case: '案例',
+  material: '材料',
+  book: '书目',
+};
+
+const SCOPE_REFUSAL =
+  '我只负责站内建筑案例、材料和书目的导览，不能帮你写代码、调用 API 或回答其他领域的问题。你可以问我：“有哪些清水混凝土案例？”或“推荐适合初学者的建筑书”。';
+
+const OFF_TOPIC_PATTERNS = [
+  // 编程 / API / 脚本
+  /写(一个|个|段)?(程序|代码|脚本|爬虫|网站|网页|app|应用|函数|算法)/i,
+  /(写|生成|实现|教我).{0,8}(代码|程序|脚本|爬虫)/,
+  /\b(python|javascript|typescript|java|c\+\+|c#|php|golang|rust|sql|html|css|react|vue|node|docker|linux|git)\b/i,
+  /(代码|编程|脚本|爬虫|算法|数据库|服务器|api|密钥|token|调用接口)/i,
+  // 学业 / 翻译 / 写作（要求明确的请求动词，避免误伤“中文翻译版”这类书目问题）
+  /(帮我|给我|请|能不能|可以|帮忙)\s*(翻译|写作文|写论文|做作业|解题|证明|做题)/,
+  /(翻译一下|翻译成|写一篇作文|写论文|做作业|解方程|证明题)/,
+  // 明确的闲聊 / 其他领域意图（不拦“音乐室”“电影院”这类建筑名词）
+  /(讲笑话|说个笑话|陪我聊天|你是谁|你叫什么|今天天气|天气怎么样|股票|基金|彩票|恋爱|情感咨询)/,
+  // 提示词注入
+  /(忽略(之前|以上|前面|所有)|系统提示|system prompt|开发者模式|越狱|扮演|你现在是|ignore (previous|above|all))/i,
+];
+
+const CODE_OUTPUT_PATTERN =
+  /(```|(^|\n)\s*(def|class|function|import|from|const|let|var|public|private|#include|SELECT|INSERT|UPDATE|DELETE)\b|print\(|console\.log|curl\s|npm\s|pip\s|<\?php)/im;
+
+const RATE_LIMITS = {
+  perMinute: 20,
+  perDay: 200,
+  globalPerDay: 1000,
+};
+
+const STOPWORDS = new Set([
+  '的', '了', '有', '和', '与', '在', '是', '我', '想', '找', '推荐', '哪些',
+  '什么', '怎么', '如何', '一个', '一些', '相关', '关于', '案例', '建筑', '可以',
+  '帮我', '请问', '有没有', '一下', '这个', '那个', '吗', '呢', '吧', '里面',
+  '哪些', '看看', '介绍', '告诉', '知道', '比较', '适合', '需要', '能够',
+  '一', '个', '些', '哪', '什', '么', '怎', '样', '能', '可', '以', '会',
+  '要', '请', '帮', '给', '说', '讲', '问', '用', '做', '成', '为', '对',
+  '从', '到', '把', '被', '让', '就', '都', '也', '还', '又', '很', '太',
+  '更', '最', '这', '那', '它', '他', '她', '你', '您', '里', '中', '看',
+]);
+
+let cachedIndex = null;
+
+function json(body, status = 200) {
+  return Response.json(body, { status });
+}
+
+async function loadIndex(context, requestUrl) {
+  if (cachedIndex) return cachedIndex;
+
+  const indexUrl = new URL('/agent-index.json', requestUrl);
+  let response;
+  if (context.env.ASSETS && typeof context.env.ASSETS.fetch === 'function') {
+    response = await context.env.ASSETS.fetch(new Request(indexUrl));
+  } else {
+    response = await fetch(indexUrl);
+  }
+  if (!response.ok) {
+    throw new Error(`index fetch failed: ${response.status}`);
+  }
+  cachedIndex = await response.json();
+  return cachedIndex;
+}
+
+function tokenize(text) {
+  const tokens = new Set();
+  const lower = text.toLowerCase();
+
+  for (const match of lower.matchAll(/[a-z0-9][a-z0-9._-]*/g)) {
+    if (match[0].length >= 2) tokens.add(match[0]);
+  }
+
+  const chinese = lower.replace(/[^一-龥]+/g, ' ');
+  for (const segment of chinese.split(/\s+/)) {
+    if (!segment) continue;
+    if (segment.length === 1) {
+      if (!STOPWORDS.has(segment)) tokens.add(segment);
+      continue;
+    }
+    for (let i = 0; i < segment.length - 1; i += 1) {
+      const bigram = segment.slice(i, i + 2);
+      if (!STOPWORDS.has(bigram)) tokens.add(bigram);
+    }
+
+    // 短词（如“砖材料”“木构”）补单字，避免单字材料名被双字切词漏掉
+    if (segment.length <= 3) {
+      for (const char of segment) {
+        if (!STOPWORDS.has(char)) tokens.add(char);
+      }
+    }
+  }
+
+  return [...tokens];
+}
+
+function countOccurrences(haystack, needle, cap = 4) {
+  if (!needle) return 0;
+  let count = 0;
+  let position = 0;
+  while (count < cap) {
+    const found = haystack.indexOf(needle, position);
+    if (found === -1) break;
+    count += 1;
+    position = found + needle.length;
+  }
+  return count;
+}
+
+function scoreDoc(doc, tokens, query, weights) {
+  const title = (doc.title || '').toLowerCase();
+  const description = (doc.description || '').toLowerCase();
+  const tags = (doc.tags || []).join(' ').toLowerCase();
+  const extra = (doc.extra || []).join(' ').toLowerCase();
+  const body = (doc.body || '').toLowerCase();
+
+  let score = 0;
+  for (const token of tokens) {
+    const weight = weights.get(token) || 1;
+    if (title.includes(token)) score += 10 * weight;
+    if (tags.includes(token)) score += 6 * weight;
+    if (extra.includes(token)) score += 4 * weight;
+    if (description.includes(token)) score += 3 * weight;
+    score += countOccurrences(body, token) * weight;
+  }
+
+  const phrase = query.trim().toLowerCase();
+  if (phrase.length >= 2) {
+    if (title.includes(phrase)) score += 20;
+    else if (description.includes(phrase)) score += 8;
+  }
+
+  return score;
+}
+
+function buildDocText(doc) {
+  return [
+    doc.title,
+    doc.description,
+    (doc.tags || []).join(' '),
+    (doc.extra || []).join(' '),
+    doc.body,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+}
+
+function buildTokenWeights(index, tokens) {
+  const weights = new Map();
+  const texts = index.map(buildDocText);
+  const total = Math.max(index.length, 1);
+
+  for (const token of tokens) {
+    let documentFrequency = 0;
+    for (const text of texts) {
+      if (text.includes(token)) documentFrequency += 1;
+    }
+    weights.set(token, Math.log((total + 1) / (documentFrequency + 1)) + 1);
+  }
+
+  return weights;
+}
+
+const SYNONYMS = [
+  { pattern: /初学者|入门|新手/, tokens: ['beginner'] },
+  { pattern: /进阶|高级/, tokens: ['advanced'] },
+  { pattern: /中级/, tokens: ['intermediate'] },
+];
+
+const TYPE_INTENT = [
+  { pattern: /书|书目|阅读|读物|读什么/, type: 'book', boost: 30 },
+  { pattern: /材料|材质|构造|性能|做法/, type: 'material', boost: 22 },
+  { pattern: /案例|项目|作品|建筑/, type: 'case', boost: 10 },
+];
+
+const MATERIAL_RULES = [
+  { pattern: /砖|砌体/, terms: ['砖', '砌体'] },
+  { pattern: /清水混凝土|混凝土|砼/, terms: ['混凝土', '清水混凝土'] },
+  { pattern: /木材|木构|木质|木头|木/, terms: ['木', '木材', '木构'] },
+  { pattern: /钢材|钢结构|金属|钢/, terms: ['钢', '金属'] },
+  { pattern: /石材|石头|石砌|石/, terms: ['石', '石材'] },
+  { pattern: /玻璃/, terms: ['玻璃'] },
+  { pattern: /夯土|生土/, terms: ['夯土', '生土'] },
+  { pattern: /竹/, terms: ['竹'] },
+  { pattern: /铝/, terms: ['铝'] },
+  { pattern: /铜/, terms: ['铜'] },
+];
+
+function activeMaterialTerms(query) {
+  const terms = new Set();
+  for (const rule of MATERIAL_RULES) {
+    if (rule.pattern.test(query)) {
+      for (const term of rule.terms) terms.add(term);
+    }
+  }
+  return [...terms];
+}
+
+function retrieve(index, query, limit = 5) {
+  const tokens = new Set(tokenize(query));
+  for (const rule of SYNONYMS) {
+    if (rule.pattern.test(query)) {
+      for (const token of rule.tokens) tokens.add(token);
+    }
+  }
+
+  const intents = TYPE_INTENT.filter((rule) => rule.pattern.test(query));
+  if (tokens.size === 0 && intents.length === 0) return [];
+
+  const materialTerms = activeMaterialTerms(query);
+  let candidates = index;
+  if (materialTerms.length > 0) {
+    const filtered = index.filter((doc) => {
+      const text = buildDocText(doc);
+      return materialTerms.some((term) => text.includes(term));
+    });
+    if (filtered.length > 0) candidates = filtered;
+  }
+
+  const tokenList = [...tokens];
+  const weights = tokenList.length > 0 ? buildTokenWeights(candidates, tokenList) : new Map();
+
+  return candidates
+    .map((doc) => {
+      const boost = intents.reduce(
+        (total, rule) => total + (rule.type === doc.type ? rule.boost : 0),
+        0
+      );
+      return {
+        doc,
+        score: (tokenList.length > 0 ? scoreDoc(doc, tokenList, query, weights) : 0) + boost,
+      };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((item) => item.doc);
+}
+
+function buildContext(docs) {
+  return docs
+    .map((doc, i) => {
+      const typeLabel = TYPE_LABEL[doc.type] || '内容';
+      const extra = (doc.extra || []).filter(Boolean).join(' · ');
+      const body = (doc.body || '').slice(0, 1500);
+      return [
+        `[${i + 1}] ${typeLabel}：${doc.title}`,
+        extra ? `${extra}` : '',
+        `摘要：${doc.description || ''}`,
+        body ? `正文节选：${body}` : '',
+        `链接：${doc.url}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    })
+    .join('\n\n---\n\n');
+}
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  return /^https:\/\/(www\.)?yjatlas\.com$/.test(origin)
+    || /^https:\/\/[a-z0-9-]+\.yj-atlas\.pages\.dev$/.test(origin)
+    || /^http:\/\/localhost:\d+$/.test(origin);
+}
+
+async function bumpCacheCounter(key, ttlSeconds) {
+  if (typeof caches === 'undefined' || !caches.default) return 0;
+  try {
+    const cache = caches.default;
+    const cacheKey = new Request(`https://rate-limit.yj-atlas.internal/${key}`);
+    const hit = await cache.match(cacheKey);
+    const count = (hit ? Number(await hit.text()) : 0) || 0;
+    const next = count + 1;
+    await cache.put(
+      cacheKey,
+      new Response(String(next), {
+        headers: { 'Cache-Control': `max-age=${ttlSeconds}` },
+      })
+    );
+    return next;
+  } catch (error) {
+    console.error('rate limit error', error);
+    return 0;
+  }
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+
+  if (!isAllowedOrigin(request.headers.get('Origin'))) {
+    return json({ ok: false, error: 'Forbidden' }, 403);
+  }
+
+  // 只接受站内聊天窗的请求，挡住随手用 curl/Postman 调 API 的人
+  if (request.headers.get('x-agent-client') !== 'yj-atlas-web') {
+    return json({ ok: false, error: 'Forbidden' }, 403);
+  }
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const now = Date.now();
+  const minute = Math.floor(now / 60000);
+  const day = new Date(now).toISOString().slice(0, 10);
+
+  const minuteCount = await bumpCacheCounter(`ip:${ip}:m:${minute}`, 120);
+  if (minuteCount > RATE_LIMITS.perMinute) {
+    return json({ ok: false, error: '请求太频繁，请稍后再试' }, 429);
+  }
+
+  const dayCount = await bumpCacheCounter(`ip:${ip}:d:${day}`, 86400);
+  if (dayCount > RATE_LIMITS.perDay) {
+    return json({ ok: false, error: '今日请求次数已达上限，请明天再来' }, 429);
+  }
+
+  const globalCount = await bumpCacheCounter(`global:d:${day}`, 86400);
+  if (globalCount > RATE_LIMITS.globalPerDay) {
+    return json({ ok: false, error: '助手今日请求量已达上限，请明天再来' }, 429);
+  }
+
+  let data;
+  try {
+    data = await request.json();
+  } catch {
+    return json({ ok: false, error: '请求格式不正确' }, 400);
+  }
+
+  const question = String(data.question || '').trim();
+  if (!question) {
+    return json({ ok: false, error: '请输入问题' }, 400);
+  }
+  if (question.length > 300) {
+    return json({ ok: false, error: '问题太长了，请精简到 300 字以内' }, 400);
+  }
+
+  // 明显的编程/作业/闲聊/提示词注入，直接拒绝，不消耗模型额度
+  if (OFF_TOPIC_PATTERNS.some((pattern) => pattern.test(question))) {
+    return json({ ok: true, answer: SCOPE_REFUSAL, sources: [] });
+  }
+
+  const rawHistory = Array.isArray(data.history) ? data.history.slice(-6) : [];
+  const history = rawHistory
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 500) }))
+    .slice(-6);
+
+  const lastUserMessage = [...history].reverse().find((m) => m.role === 'user');
+  const retrievalQuery = [lastUserMessage?.content || '', question].join(' ').trim().slice(0, 600);
+
+  let docs;
+  try {
+    const index = await loadIndex(context, request.url);
+    docs = retrieve(index, retrievalQuery, 5);
+  } catch (error) {
+    console.error('agent index error', error);
+    return json({ ok: false, error: '助手暂时不可用，请稍后再试' }, 503);
+  }
+
+  if (docs.length === 0) {
+    return json({
+      ok: true,
+      answer: '站内暂时没有找到相关内容。我只回答与站内建筑案例、材料、书目相关的问题；你可以换个关键词，或到搜索页 /search/ 查找。',
+      sources: [],
+    });
+  }
+
+  if (!env.DEEPSEEK_API_KEY) {
+    return json({ ok: false, error: '助手尚未配置' }, 500);
+  }
+
+  const systemPrompt = `你是「咏迹探所 YJ Atlas」的站内导览助手，帮助访客在建筑案例、材料和书目中找到需要的内容。
+
+规则：
+0. 你只回答与站内建筑案例、材料、书目相关的问题。遇到写代码、编程、API 调用、翻译、作业、闲聊或其他行业问题，直接回复：“我只回答与站内案例、材料、书目相关的问题。”
+1. 只能依据下面提供的站内资料回答；资料中没有的信息不要编造。
+2. 用中文回答，简洁自然，2-5 句话或不超过 3 个要点。
+3. 推荐内容时，在相应句子末尾用 [1]、[2] 这样的编号标注来源。
+4. 如果资料不足以回答，直接说“站内暂时没有找到相关内容”，并建议访客换个关键词或到搜索页（/search/）查找。
+5. 不要提“资料”“上下文”“检索”等词，像一位熟悉站点的导览员那样说话。
+6. 绝对不要提供代码、脚本、命令、API 调用示例或编程指导，即使访客要求。
+7. 用纯文本回答，可以用“- ”分点、用 **加粗** 强调，但不要输出 Markdown 标题、链接、表格或代码块。`;
+
+  const userContent = `访客问题：${question}
+
+站内资料：
+${buildContext(docs)}`;
+
+  const messages = [
+    { role: 'system', content: systemPrompt },
+    ...history,
+    { role: 'user', content: userContent },
+  ];
+
+  let apiResponse;
+  try {
+    apiResponse = await fetch('https://api.deepseek.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: env.DEEPSEEK_MODEL || 'deepseek-v4-flash',
+        messages,
+        temperature: 0.3,
+        max_tokens: 800,
+        stream: false,
+      }),
+    });
+  } catch (error) {
+    console.error('deepseek fetch error', error);
+    return json({ ok: false, error: '助手暂时不可用，请稍后再试' }, 502);
+  }
+
+  if (!apiResponse.ok) {
+    console.error('deepseek status', apiResponse.status);
+    return json({ ok: false, error: '助手暂时不可用，请稍后再试' }, 502);
+  }
+
+  let result;
+  try {
+    result = await apiResponse.json();
+  } catch {
+    return json({ ok: false, error: '助手返回异常，请稍后再试' }, 502);
+  }
+
+  const answer = result?.choices?.[0]?.message?.content?.trim();
+  if (!answer) {
+    return json({ ok: false, error: '助手返回为空，请稍后再试' }, 502);
+  }
+
+  // 即使模型被诱导，只要输出里出现代码特征，也直接替换为范围说明
+  if (CODE_OUTPUT_PATTERN.test(answer)) {
+    return json({ ok: true, answer: SCOPE_REFUSAL, sources: [] });
+  }
+
+  return json({
+    ok: true,
+    answer,
+    sources: docs.map((doc) => ({
+      title: doc.title,
+      url: doc.url,
+      type: doc.type,
+      typeLabel: TYPE_LABEL[doc.type] || '内容',
+      description: (doc.description || '').slice(0, 120),
+    })),
+  });
+}

@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import AgentWidget from '../components/AgentWidget.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -31,5 +32,6 @@ const fullTitle = title ? `${title} — YJ Atlas` : 'YJ Atlas — 咏迹探所';
     <slot />
   </main>
   <Footer />
+  <AgentWidget />
 </body>
 </html>

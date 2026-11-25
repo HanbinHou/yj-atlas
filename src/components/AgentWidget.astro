@@ -1,0 +1,591 @@
+<div id="agent-widget" class="agent-widget">
+  <button
+    id="agent-toggle"
+    class="agent-toggle"
+    type="button"
+    aria-label="打开站内助手"
+    aria-expanded="false"
+    aria-controls="agent-panel"
+  >
+    <span class="agent-toggle-dot" aria-hidden="true"></span>
+    <span id="agent-toggle-label">问一问</span>
+  </button>
+
+  <section
+    id="agent-panel"
+    class="agent-panel"
+    aria-label="站内助手"
+    aria-hidden="true"
+  >
+    <header class="agent-header">
+      <div>
+        <p class="agent-eyebrow">YJ ATLAS</p>
+        <h2 class="agent-title">站内助手</h2>
+      </div>
+      <button id="agent-close" class="agent-close" type="button" aria-label="关闭站内助手">
+        ×
+      </button>
+    </header>
+
+    <div id="agent-messages" class="agent-messages" aria-live="polite">
+      <div class="agent-message agent-message--bot">
+        你好，我可以帮你找建筑案例、材料和书目。试试下面的问题，或者直接输入你想找的内容。
+      </div>
+      <div id="agent-suggestions" class="agent-suggestions">
+        <button type="button" data-question="有哪些清水混凝土案例？">清水混凝土案例</button>
+        <button type="button" data-question="推荐适合初学者的建筑书">初学者书目</button>
+        <button type="button" data-question="找和旧厂房改造相关的案例">旧厂房改造</button>
+        <button type="button" data-question="有哪些关于砖材料的案例？">砖材料</button>
+      </div>
+    </div>
+
+    <form id="agent-form" class="agent-form">
+      <textarea
+        id="agent-input"
+        rows="1"
+        maxlength="300"
+        placeholder="例如：有哪些旧厂房改造案例？"
+        aria-label="输入问题"></textarea>
+      <button id="agent-send" type="submit">发送</button>
+    </form>
+    <p class="agent-note">回答基于站内内容，仅供参考</p>
+  </section>
+</div>
+
+<style>
+  .agent-widget {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 200;
+    font-family: var(--font-sans);
+  }
+
+  .agent-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+
+  .agent-toggle:hover {
+    border-color: var(--color-accent);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    transform: translateY(-1px);
+  }
+
+  .agent-toggle-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .agent-panel {
+    position: absolute;
+    right: 0;
+    bottom: 62px;
+    width: 380px;
+    max-height: min(620px, calc(100vh - 120px));
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+  }
+
+  .agent-panel.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .agent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .agent-eyebrow {
+    margin: 0 0 2px;
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    color: var(--color-accent);
+  }
+
+  .agent-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+
+  .agent-close {
+    padding: 0 4px;
+    border: none;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .agent-close:hover {
+    color: var(--color-text);
+  }
+
+  .agent-messages {
+    flex: 1;
+    min-height: 220px;
+    overflow-y: auto;
+    padding: 16px 18px;
+    background: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .agent-message {
+    max-width: 88%;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border-radius: var(--radius);
+  }
+
+  .agent-message--bot {
+    align-self: flex-start;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    white-space: normal;
+  }
+
+  .agent-message--user {
+    align-self: flex-end;
+    background: var(--color-accent-light);
+    border: 1px solid #efd2cc;
+    color: var(--color-text);
+  }
+
+  .agent-message--bot p.agent-paragraph {
+    margin: 0 0 6px;
+  }
+
+  .agent-message--bot p.agent-paragraph:last-child {
+    margin-bottom: 0;
+  }
+
+  .agent-message--bot .agent-list {
+    margin: 0 0 6px;
+    padding-left: 18px;
+  }
+
+  .agent-message--bot .agent-list:last-child {
+    margin-bottom: 0;
+  }
+
+  .agent-message--bot .agent-list li {
+    margin-bottom: 2px;
+  }
+
+  .agent-message--bot strong {
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .agent-message--loading {
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+  }
+
+  .agent-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .agent-suggestions button {
+    padding: 5px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .agent-suggestions button:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-dark);
+  }
+
+  .agent-sources {
+    align-self: flex-start;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .agent-sources-label {
+    margin: 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--color-text-muted);
+  }
+
+  .agent-source {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 0.85rem;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .agent-source:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-dark);
+  }
+
+  .agent-source-type {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: var(--color-accent-light);
+    color: var(--color-accent-dark);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+  }
+
+  .agent-source-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .agent-form {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    padding: 12px 14px 6px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .agent-form textarea {
+    flex: 1;
+    min-height: 38px;
+    max-height: 120px;
+    padding: 9px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    resize: none;
+  }
+
+  .agent-form textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  .agent-form button {
+    padding: 9px 16px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--color-text);
+    color: var(--color-surface);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .agent-form button:hover {
+    background: var(--color-accent-dark);
+  }
+
+  .agent-form button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .agent-note {
+    margin: 0;
+    padding: 0 14px 10px;
+    font-size: 0.68rem;
+    color: var(--color-text-muted);
+    text-align: right;
+  }
+
+  @media (max-width: 768px) {
+    .agent-widget {
+      right: 16px;
+      bottom: 16px;
+    }
+
+    .agent-panel {
+      position: fixed;
+      right: 16px;
+      left: 16px;
+      bottom: 76px;
+      width: auto;
+      max-height: calc(100vh - 110px);
+    }
+
+    .agent-message {
+      max-width: 92%;
+    }
+  }
+</style>
+
+<script>
+  const widget = document.getElementById('agent-widget');
+  const toggle = document.getElementById('agent-toggle');
+  const toggleLabel = document.getElementById('agent-toggle-label');
+  const panel = document.getElementById('agent-panel');
+  const closeButton = document.getElementById('agent-close');
+  const messages = document.getElementById('agent-messages');
+  const suggestions = document.getElementById('agent-suggestions');
+  const form = document.getElementById('agent-form');
+  const input = document.getElementById('agent-input');
+  const sendButton = document.getElementById('agent-send');
+
+  if (widget && toggle && panel && form && input && sendButton && messages) {
+    let history = [];
+    let busy = false;
+
+    function scrollToBottom() {
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function openPanel() {
+      panel.classList.add('is-open');
+      panel.setAttribute('aria-hidden', 'false');
+      toggle.setAttribute('aria-expanded', 'true');
+      if (toggleLabel) toggleLabel.textContent = '收起';
+      window.setTimeout(() => input.focus(), 60);
+    }
+
+    function closePanel() {
+      panel.classList.remove('is-open');
+      panel.setAttribute('aria-hidden', 'true');
+      toggle.setAttribute('aria-expanded', 'false');
+      if (toggleLabel) toggleLabel.textContent = '问一问';
+      toggle.focus();
+    }
+
+    function addMessage(role, text) {
+      const element = document.createElement('div');
+      element.className = `agent-message agent-message--${role}`;
+      element.textContent = text;
+      messages.appendChild(element);
+      scrollToBottom();
+      return element;
+    }
+
+    function appendInline(parent, text) {
+      const parts = text.split(/(\*\*[^*]+\*\*)/g);
+      for (const part of parts) {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          const strong = document.createElement('strong');
+          strong.textContent = part.slice(2, -2);
+          parent.appendChild(strong);
+        } else if (part) {
+          parent.appendChild(document.createTextNode(part));
+        }
+      }
+    }
+
+    function addAnswer(text) {
+      const element = document.createElement('div');
+      element.className = 'agent-message agent-message--bot';
+      let list = null;
+
+      for (const rawLine of String(text).split('\n')) {
+        const line = rawLine.trim();
+        if (!line) {
+          list = null;
+          continue;
+        }
+
+        const bullet = line.match(/^[-•]\s+(.*)$/);
+        if (bullet) {
+          if (!list) {
+            list = document.createElement('ul');
+            list.className = 'agent-list';
+            element.appendChild(list);
+          }
+          const item = document.createElement('li');
+          appendInline(item, bullet[1]);
+          list.appendChild(item);
+          continue;
+        }
+
+        list = null;
+        const paragraph = document.createElement('p');
+        paragraph.className = 'agent-paragraph';
+        appendInline(paragraph, line);
+        element.appendChild(paragraph);
+      }
+
+      messages.appendChild(element);
+      scrollToBottom();
+    }
+
+    function addLoading() {
+      const element = document.createElement('div');
+      element.className = 'agent-message agent-message--bot agent-message--loading';
+      element.textContent = '正在查找站内内容…';
+      messages.appendChild(element);
+      scrollToBottom();
+      return element;
+    }
+
+    function addSources(sources) {
+      if (!sources || sources.length === 0) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'agent-sources';
+
+      const label = document.createElement('p');
+      label.className = 'agent-sources-label';
+      label.textContent = '相关内容';
+      wrap.appendChild(label);
+
+      for (const source of sources) {
+        const link = document.createElement('a');
+        link.className = 'agent-source';
+        link.href = source.url;
+        link.title = source.description || source.title;
+
+        const type = document.createElement('span');
+        type.className = 'agent-source-type';
+        type.textContent = source.typeLabel || '内容';
+
+        const title = document.createElement('span');
+        title.className = 'agent-source-title';
+        title.textContent = source.title;
+
+        link.append(type, title);
+        wrap.appendChild(link);
+      }
+
+      messages.appendChild(wrap);
+      scrollToBottom();
+    }
+
+    async function ask(question) {
+      const text = question.trim();
+      if (!text || busy) return;
+
+      busy = true;
+      sendButton.disabled = true;
+      input.disabled = true;
+      if (suggestions) suggestions.remove();
+
+      addMessage('user', text);
+      const loading = addLoading();
+
+      try {
+        const response = await fetch('/api/agent', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-agent-client': 'yj-atlas-web',
+          },
+          body: JSON.stringify({ question: text, history: history.slice(-6) }),
+        });
+        const data = await response.json();
+        loading.remove();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || '助手暂时不可用，请稍后再试');
+        }
+
+        addAnswer(data.answer);
+        addSources(data.sources);
+        history.push({ role: 'user', content: text });
+        history.push({ role: 'assistant', content: data.answer });
+        history = history.slice(-6);
+      } catch (error) {
+        loading.remove();
+        addMessage('bot', error.message || '发送失败，请稍后再试。');
+      } finally {
+        busy = false;
+        sendButton.disabled = false;
+        input.disabled = false;
+        input.focus();
+      }
+    }
+
+    toggle.addEventListener('click', () => {
+      if (panel.classList.contains('is-open')) closePanel();
+      else openPanel();
+    });
+
+    closeButton?.addEventListener('click', closePanel);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && panel.classList.contains('is-open')) {
+        closePanel();
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const question = input.value;
+      input.value = '';
+      input.style.height = 'auto';
+      ask(question);
+    });
+
+    suggestions?.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-question]');
+      if (!button) return;
+      ask(button.dataset.question || '');
+    });
+
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  }
+</script>
