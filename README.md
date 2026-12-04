@@ -1,0 +1,81 @@
+# 咏迹 Atlas · YJ Atlas
+
+咏迹 Atlas 是咏迹探所维护的建筑案例、材料与书目资料库。这个仓库对应 [yjatlas.com](https://yjatlas.com/)。咏迹探所工作室官网 [yongji.yjatlas.com](https://yongji.yjatlas.com/) 使用独立仓库和独立部署。
+
+## 第一次接手，从这里开始
+
+| 要做的事 | 在哪里操作 |
+| --- | --- |
+| 修改案例、材料或书目 | `src/content/cases/`、`src/content/materials/`、`src/content/books/` |
+| 新增或替换图片 | `public/images/`。案例图片在 `public/images/cases/` |
+| 修改网站菜单、页头、标签页图标 | `src/layouts/BaseLayout.astro`、`src/components/` 及 `public/favicon*` |
+| 用图形界面维护内容 | 本机的 `admin/` 管理工具 |
+| 保存文字、代码及改动历史 | GitHub 私有仓库 `HanbinHou/yj-atlas`，主分支为 `master` |
+| 把新版本发布给访客 | Cloudflare Pages 项目 `yj-atlas`，用 Wrangler 上传构建结果 |
+
+当前 Windows 项目目录是 `D:\claude_code\aw-arch`。站点用 Astro 生成网页，用 Pagefind 生成站内搜索索引。只编辑文档或图片时，也可以直接修改本地文件。
+
+## 本地预览和维护
+
+在仓库根目录打开 PowerShell。此项目已用 Node.js 24 构建验证。
+
+~~~powershell
+npm.cmd ci
+npm.cmd run dev
+~~~
+
+打开终端显示的本地地址。修改后先打开受影响的列表页和详情页，核对标题、图片及链接。需要核对实际发布的静态产物和搜索时，执行以下命令。
+
+~~~powershell
+npm.cmd run build
+npm.cmd run preview
+~~~
+
+`npm run build` 完成后会自动执行 Pagefind 的 `postbuild`，站点和搜索文件都放在 `dist/`。Astro 的本地预览用于核对网页和搜索。测试联系表单或 AI 问答时，应使用 Cloudflare Pages 的本地模拟或现有测试环境，并配置该环境所需的密钥。
+
+本机内容管理工具在 `admin/`。当前电脑可双击 `run_admin.bat`，打开 [本地管理页](http://localhost:5000)。该脚本指定了原电脑上的 Python 路径。换电脑后，也可在项目根目录执行下面的命令。
+
+~~~powershell
+python -m pip install -r admin/requirements.txt
+Set-Location admin
+python app.py
+~~~
+
+管理工具编辑的是本地 Markdown 和图片。保存之后，按发布流程更新 GitHub 和线上网站。
+
+## 案例图片怎么存
+
+1. 案例文字和图片顺序写在 `src/content/cases/<案例名>.md`。常规图片引用放在 Markdown 开头的 `images` 列表，沿用该案例的数据格式。
+2. 图片文件放在 `public/images/cases/<案例目录>/`。页面地址从 `/images/cases/` 起写，无须写 `public`。文件名、大小写和扩展名要一致。
+3. 构建会把 `public/` 中的图片带入 `dist/`。发布后，由 Cloudflare Pages 向访客提供这份静态文件。线上访问与本机是否开机无关。
+4. `.gitignore` 排除了 `public/images/`。GitHub 保存案例文字和其中的图片地址，整套图片文件需要另行备份。换电脑恢复时，先克隆仓库，再把原目录结构下的整份 `public/images/` 放回去。用封面、详情图和站点搜索各抽查一次。
+5. 备份应保留 `public/images/` 下的完整结构，包括案例、材料、书目和联系页图片。用 NAS、移动硬盘或已有的文件备份服务保存一份独立副本。Cloudflare 上的已发布图片用于对外访问，原始图片或未发布素材应保留在本地备份。
+
+已知缺图（2026-12-04）为「孟加拉国民大会堂」的 `05.jpg` 和 `06.jpg`。文本目前还引用这两个地址，但本地发布目录里缺原图，线上返回的是 HTML。拿到正确文件后，按原名放回目录，或者在确认后移除对应的图片引用。
+
+## 发布到 yjatlas.com
+
+GitHub 和线上发布是两个步骤。当前 Cloudflare Pages 项目使用 [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)，没有连接 GitHub 自动发布。仓库里保留的 Netlify 配置不参与当前上线流程。
+
+1. 在本地确认内容、图片齐全，运行 `npm.cmd run build`。重点看改动的页面、图片和搜索。
+2. 把需跟踪的代码与 Markdown 提交并推送到 GitHub 的 `master`。发布图片仍来自本机工作目录。提交前用 `git status` 确认文件范围。
+3. 回到仓库根目录，用已登录或已获授权的 Wrangler 发布。保持现有项目名和生产分支。
+
+   ~~~powershell
+   wrangler.cmd pages deploy dist --project-name yj-atlas --branch master
+   ~~~
+
+4. 上传完成后打开 [yjatlas.com](https://yjatlas.com/)，检查首页、改动的页面与图片。Cloudflare Pages 的 [默认域名](https://yj-atlas.pages.dev/) 和部署记录可用于核对版本。单纯补 README，只需提交文档。
+
+## 线上有哪些服务
+
+| 功能 | 实际运行位置 |
+| --- | --- |
+| 域名对应的网页、照片、字体及搜索文件 | Cloudflare Pages 项目 `yj-atlas` |
+| 联系表单 `/api/contact` | Cloudflare Pages Functions，向配置好的飞书机器人 Webhook 转发留言 |
+| AI 问答 `/api/agent` | Cloudflare Pages Functions，读取站内资料索引，直接请求 DeepSeek API |
+| 内容管理工具 `admin/` | 在维护者自己的电脑上运行 |
+
+生产密钥在 Cloudflare Pages 项目设置中管理。当前涉及 `DEEPSEEK_API_KEY`、`FEISHU_WEBHOOK` 和 `FEISHU_SECRET`。保持真实密钥和本地配置文件在版本库之外。
+
+当前 Atlas 的网页、图片、表单和 AI 问答按以上方式部署，运行这个网站不需要另外配置 VPS。另购服务器是否承载其他项目，要以该服务器自己的记录和运行状况为准。
