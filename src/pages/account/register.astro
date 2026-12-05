@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const next = Astro.url.searchParams.get('next') || '/library/';
+---
+
+<BaseLayout title="注册会员" description="免费注册咏迹书库会员，获取书籍下载链接">
+  <div class="container auth-page">
+    <div class="auth-card">
+      <p class="auth-kicker">CREATE ACCOUNT</p>
+      <h1>注册会员</h1>
+      <p class="auth-sub">免费注册。登录后可获取书库中已上架书籍的下载链接。</p>
+
+      <form id="auth-form" novalidate>
+        <label>
+          <span>邮箱</span>
+          <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
+        </label>
+        <label>
+          <span>昵称（可选）</span>
+          <input type="text" name="name" autocomplete="nickname" maxlength="40" placeholder="怎么称呼你" />
+        </label>
+        <label>
+          <span>密码</span>
+          <input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="8–72 位" />
+        </label>
+        <label>
+          <span>确认密码</span>
+          <input type="password" name="confirm" autocomplete="new-password" required minlength="8" placeholder="再输入一次" />
+        </label>
+        <p class="form-error" id="form-error" hidden></p>
+        <button type="submit" class="submit" id="submit-btn">注册并登录</button>
+      </form>
+
+      <p class="auth-alt">已有账号？<a href={`/account/login/?next=${encodeURIComponent(next)}`}>直接登录</a></p>
+      <p class="auth-note">注册即表示同意：下载内容仅用于个人学习研究，不得商业传播或再次分发。</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('auth-form');
+  const errorEl = document.getElementById('form-error');
+  const btn = document.getElementById('submit-btn');
+  const next = new URLSearchParams(location.search).get('next') || '/library/';
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.hidden = true;
+    const payload = Object.fromEntries(new FormData(form));
+    if (payload.password !== payload.confirm) {
+      errorEl.textContent = '两次输入的密码不一致';
+      errorEl.hidden = false;
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '注册中…';
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: payload.email, password: payload.password, name: payload.name }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errorEl.textContent = data.error || '注册失败';
+        errorEl.hidden = false;
+        btn.disabled = false;
+        btn.textContent = '注册并登录';
+        return;
+      }
+      location.href = next.startsWith('/') ? next : '/library/';
+    } catch {
+      errorEl.textContent = '网络异常，请稍后重试';
+      errorEl.hidden = false;
+      btn.disabled = false;
+      btn.textContent = '注册并登录';
+    }
+  });
+</script>
+
+<style>
+  .auth-page { min-height: 70vh; display: flex; align-items: flex-start; justify-content: center; padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); }
+  .auth-card { width: 100%; max-width: 400px; border: 1px solid var(--color-border); background: var(--color-surface); padding: var(--space-lg); }
+  .auth-kicker { font-size: 0.68rem; letter-spacing: 0.18em; color: var(--color-accent); margin-bottom: var(--space-xs); }
+  h1 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 600; margin-bottom: var(--space-xs); }
+  .auth-sub { font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: var(--space-lg); }
+  form { display: grid; gap: var(--space-md); }
+  label { display: grid; gap: 0.35rem; }
+  label span { font-size: 0.78rem; color: var(--color-text-secondary); }
+  input { padding: 0.55rem 0.7rem; border: 1px solid var(--color-border); background: #fff; font-family: var(--font-sans); font-size: 0.9rem; }
+  input:focus { outline: none; border-color: var(--color-accent); }
+  .submit { margin-top: var(--space-xs); padding: 0.6rem 1rem; border: none; background: var(--color-text); color: #fff; font-family: var(--font-sans); font-size: 0.9rem; cursor: pointer; }
+  .submit:hover { background: var(--color-accent); }
+  .submit:disabled { opacity: 0.6; cursor: default; }
+  .form-error { font-size: 0.8rem; color: #b4453a; margin: 0; }
+  .auth-alt { margin-top: var(--space-md); font-size: 0.82rem; color: var(--color-text-secondary); }
+  .auth-alt a { color: var(--color-accent-dark); }
+  .auth-note { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--color-border); font-size: 0.72rem; color: var(--color-text-muted); }
+</style>

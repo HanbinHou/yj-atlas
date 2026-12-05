@@ -2,7 +2,9 @@ node_modules/
 dist/
 .astro/
 .DS_Store
-public/images/
+public/images/*
+!public/images/library/
+!public/images/library/**
 admin/api_key.txt
 admin/__pycache__/
 

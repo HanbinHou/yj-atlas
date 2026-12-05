@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import books from '../../data/library.json';
+
+export function getStaticPaths() {
+  return books
+    .filter((book) => book.listed !== false)
+    .map((book) => ({ params: { slug: book.slug }, props: { book } }));
+}
+
+const { book } = Astro.props;
+---
+
+<BaseLayout title={book.title} description={`${book.title}${book.author ? ' — ' + book.author : ''}｜咏迹书库`}>
+  <article class="container book-page">
+    <nav class="crumb">
+      <a href="/library/">书库</a>
+      <span>/</span>
+      <span>{book.category || book.type}</span>
+    </nav>
+
+    <div class="book-hero">
+      <div class="hero-cover">
+        {book.cover ? <img src={book.cover} alt={book.title} /> : <span class="cover-fallback">{book.title}</span>}
+      </div>
+
+      <div class="hero-info">
+        <span class="type-tag">{book.type}</span>
+        <h1>{book.title}</h1>
+        {book.author && <p class="author">{book.author}</p>}
+
+        <dl class="meta-list">
+          {book.category && <div><dt>分类</dt><dd>{book.category}</dd></div>}
+          {book.pages && <div><dt>页数</dt><dd>{book.pages} 页</dd></div>}
+          <div><dt>文件大小</dt><dd>{book.sizeMb} MB</dd></div>
+          <div><dt>编号</dt><dd>{book.id}</dd></div>
+        </dl>
+
+        <section class="download-box" id="download-box" data-book-id={book.id} data-downloadable={book.downloadable ? '1' : '0'}>
+          <div class="dl-head">
+            <h2>下载</h2>
+            <span class="dl-badge">会员专享</span>
+          </div>
+
+          {book.downloadable ? (
+            <div class="dl-ready">
+              <p>本书已上架。登录会员账号后，点击下方按钮获取下载链接。</p>
+              <button class="dl-btn" id="dl-btn">获取下载链接</button>
+              <div class="dl-result" id="dl-result" hidden></div>
+            </div>
+          ) : (
+            <div class="dl-pending">
+              <p>本书已完成编目，下载链接正在整理中。注册会员后可第一时间获取。</p>
+              <p class="dl-hint">链接尚未配置</p>
+            </div>
+          )}
+
+          <p class="dl-foot" id="dl-login-hint">
+            还不是会员？<a href={`/account/register/?next=/library/${book.slug}/`}>免费注册</a> 或 <a href={`/account/login/?next=/library/${book.slug}/`}>登录</a>
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <section class="book-section">
+      <h2>内容简介</h2>
+      {book.summary ? <p>{book.summary}</p> : <p class="muted">简介待补充。本书信息来自个人藏书编目，仅包含书名、作者、页数等基础字段。</p>}
+    </section>
+
+    <section class="book-section">
+      <h2>使用说明</h2>
+      <ul class="rules">
+        <li>书目信息公开可查，下载链接仅向注册会员开放。</li>
+        <li>下载文件仅供个人学习与研究，请勿用于商业传播。</li>
+        <li>版权归原作者与出版方所有；权利人如有异议，可通过<a href="/contact/">联系页</a>告知，我们会及时移除相关链接。</li>
+      </ul>
+    </section>
+
+    <p class="back-link"><a href="/library/">← 返回书库</a></p>
+  </article>
+</BaseLayout>
+
+<script>
+  const box = document.getElementById('download-box');
+  if (box) {
+    const bookId = box.dataset.bookId;
+    const btn = document.getElementById('dl-btn');
+    const result = document.getElementById('dl-result');
+    const loginHint = document.getElementById('dl-login-hint');
+
+    fetch('/api/auth/me').then((r) => r.json()).then((data) => {
+      if (data.user) {
+        if (loginHint) loginHint.innerHTML = `已登录：${data.user.email} · <a href="/account/">会员中心</a>`;
+      } else if (loginHint) {
+        loginHint.innerHTML = `还不是会员？<a href="/account/register/">免费注册</a> 或 <a href="/account/login/">登录</a>`;
+      }
+    }).catch(() => {});
+
+    btn?.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = '获取中…';
+      try {
+        const res = await fetch(`/api/library/download?id=${encodeURIComponent(bookId)}`);
+        const data = await res.json();
+        if (res.status === 401) {
+          location.href = `/account/login/?next=${encodeURIComponent(location.pathname)}`;
+          return;
+        }
+        if (!res.ok) {
+          result.hidden = false;
+          result.innerHTML = `<p class="err">${data.error || '暂时无法获取链接'}</p>`;
+          btn.disabled = false;
+          btn.textContent = '重新获取';
+          return;
+        }
+        const codeLine = data.code ? `<p>提取码：<code>${data.code}</code></p>` : '';
+        result.hidden = false;
+        result.innerHTML = `<p class="ok">链接已就绪：</p><p><a href="${data.url}" target="_blank" rel="noopener nofollow">${data.url}</a></p>${codeLine}<p class="note">${data.note || ''}</p>`;
+        btn.textContent = '已获取';
+      } catch {
+        result.hidden = false;
+        result.innerHTML = '<p class="err">网络异常，请稍后重试</p>';
+        btn.disabled = false;
+        btn.textContent = '重新获取';
+      }
+    });
+  }
+</script>
+
+<style>
+  .book-page { padding-top: var(--space-lg); padding-bottom: var(--space-2xl); }
+  .crumb { font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: var(--space-lg); display: flex; gap: 0.4rem; }
+  .crumb a { color: var(--color-text-secondary); text-decoration: none; }
+  .crumb a:hover { color: var(--color-accent); }
+
+  .book-hero { display: grid; grid-template-columns: 260px 1fr; gap: var(--space-xl); align-items: start; }
+  .hero-cover { aspect-ratio: 3 / 4; background: #efece6; border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .hero-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .cover-fallback { font-family: var(--font-serif); font-size: 1.1rem; color: #8a8378; text-align: center; line-height: 1.6; padding: 1.5rem; }
+
+  .type-tag { font-size: 0.7rem; letter-spacing: 0.1em; color: var(--color-accent-dark); }
+  h1 { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 600; line-height: 1.35; margin: 0.35rem 0 0.4rem; }
+  .author { color: var(--color-text-secondary); font-size: 0.92rem; }
+
+  .meta-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-sm); margin: var(--space-lg) 0; padding: var(--space-md) 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+  .meta-list dt { font-size: 0.7rem; color: var(--color-text-muted); margin-bottom: 2px; }
+  .meta-list dd { font-size: 0.85rem; margin: 0; }
+
+  .download-box { border: 1px solid var(--color-border); background: var(--color-surface); padding: var(--space-md); }
+  .dl-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: var(--space-sm); }
+  .dl-head h2 { font-family: var(--font-serif); font-size: 1.05rem; margin: 0; }
+  .dl-badge { font-size: 0.65rem; padding: 0.15rem 0.4rem; background: var(--color-accent-light); color: var(--color-accent-dark); }
+  .dl-ready p, .dl-pending p { font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: var(--space-sm); }
+  .dl-btn { padding: 0.55rem 1.2rem; background: var(--color-text); color: #fff; border: none; font-family: var(--font-sans); font-size: 0.85rem; cursor: pointer; }
+  .dl-btn:hover { background: var(--color-accent); }
+  .dl-btn:disabled { opacity: 0.6; cursor: default; }
+  .dl-result { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px dashed var(--color-border); font-size: 0.82rem; word-break: break-all; }
+  .dl-result .err { color: #b4453a; }
+  .dl-result .note { color: var(--color-text-muted); font-size: 0.75rem; }
+  .dl-hint { font-size: 0.75rem; color: var(--color-text-muted); }
+  .dl-foot { margin: var(--space-sm) 0 0; font-size: 0.75rem; color: var(--color-text-muted); }
+  .dl-foot a { color: var(--color-accent-dark); }
+
+  .book-section { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-border); }
+  .book-section h2 { font-family: var(--font-serif); font-size: 1.1rem; margin-bottom: var(--space-sm); }
+  .book-section p { font-size: 0.9rem; line-height: 1.9; color: var(--color-text-secondary); }
+  .muted { color: var(--color-text-muted) !important; }
+  .rules { font-size: 0.85rem; color: var(--color-text-secondary); line-height: 1.9; padding-left: 1.1rem; }
+  .rules a { color: var(--color-accent-dark); }
+  .back-link { margin-top: var(--space-xl); font-size: 0.82rem; }
+  .back-link a { color: var(--color-text-secondary); text-decoration: none; }
+  .back-link a:hover { color: var(--color-accent); }
+
+  @media (max-width: 720px) {
+    .book-hero { grid-template-columns: 1fr; gap: var(--space-lg); }
+    .hero-cover { max-width: 220px; }
+    h1 { font-size: 1.5rem; }
+    .meta-list { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

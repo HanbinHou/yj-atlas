@@ -1,0 +1,10 @@
+# 仅供本地调试：wrangler pages dev / d1 execute --local 使用
+# 线上的 DB 绑定在 Cloudflare Pages 项目的 Settings → Bindings 中配置
+name = "yj-atlas"
+compatibility_date = "2026-07-25"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yj-atlas-members"
+database_id = "a426a607-2e61-4b88-a1c2-fb0550839f4e"

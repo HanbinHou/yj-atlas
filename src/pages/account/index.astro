@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="会员中心" description="咏迹书库会员中心">
+  <div class="container member-page">
+    <p class="member-kicker">MEMBER</p>
+    <h1>会员中心</h1>
+
+    <div id="member-loading" class="member-card">正在加载…</div>
+
+    <div id="member-guest" class="member-card" hidden>
+      <p>你还没有登录。</p>
+      <div class="member-actions">
+        <a class="m-btn solid" href="/account/login/">登录</a>
+        <a class="m-btn" href="/account/register/">注册会员</a>
+      </div>
+    </div>
+
+    <div id="member-profile" class="member-card" hidden>
+      <dl class="profile-list">
+        <div><dt>邮箱</dt><dd id="p-email"></dd></div>
+        <div><dt>昵称</dt><dd id="p-name"></dd></div>
+        <div><dt>注册时间</dt><dd id="p-created"></dd></div>
+      </dl>
+      <p class="profile-hint">会员可获取书库中已上架书籍的下载链接。当前已上架书籍会标注「可下载」。</p>
+      <div class="member-actions">
+        <a class="m-btn solid" href="/library/">浏览书库</a>
+        <button class="m-btn" id="logout-btn">退出登录</button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const loading = document.getElementById('member-loading');
+  const guest = document.getElementById('member-guest');
+  const profile = document.getElementById('member-profile');
+
+  fetch('/api/auth/me').then((r) => r.json()).then((data) => {
+    loading.hidden = true;
+    if (!data.user) {
+      guest.hidden = false;
+      return;
+    }
+    profile.hidden = false;
+    document.getElementById('p-email').textContent = data.user.email;
+    document.getElementById('p-name').textContent = data.user.name || '—';
+    document.getElementById('p-created').textContent = (data.user.createdAt || '').slice(0, 10) || '—';
+  }).catch(() => {
+    loading.textContent = '加载失败，请刷新重试';
+  });
+
+  document.getElementById('logout-btn')?.addEventListener('click', async () => {
+    await fetch('/api/auth/logout');
+    location.href = '/library/';
+  });
+</script>
+
+<style>
+  .member-page { padding-top: var(--space-xl); padding-bottom: var(--space-2xl); max-width: 760px; }
+  .member-kicker { font-size: 0.68rem; letter-spacing: 0.18em; color: var(--color-accent); margin-bottom: var(--space-xs); }
+  h1 { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 600; margin-bottom: var(--space-lg); }
+  .member-card { border: 1px solid var(--color-border); background: var(--color-surface); padding: var(--space-lg); font-size: 0.9rem; }
+  .profile-list { display: grid; gap: var(--space-md); margin: 0 0 var(--space-lg); }
+  .profile-list div { display: flex; gap: var(--space-md); border-bottom: 1px dashed var(--color-border); padding-bottom: var(--space-sm); }
+  .profile-list dt { width: 90px; color: var(--color-text-muted); font-size: 0.8rem; }
+  .profile-list dd { margin: 0; }
+  .profile-hint { font-size: 0.82rem; color: var(--color-text-secondary); }
+  .member-actions { display: flex; gap: var(--space-sm); margin-top: var(--space-md); }
+  .m-btn { padding: 0.45rem 1rem; font-size: 0.83rem; border: 1px solid var(--color-border); background: transparent; color: var(--color-text); text-decoration: none; cursor: pointer; }
+  .m-btn:hover { border-color: var(--color-accent); color: var(--color-accent-dark); }
+  .m-btn.solid { background: var(--color-text); color: #fff; border-color: var(--color-text); }
+</style>
