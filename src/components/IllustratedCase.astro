@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IllustratedCaseFigure from './IllustratedCaseFigure.astro';
+import { studioContact } from '../data/renewal-topics';
+
+const { study } = Astro.props;
+---
+
+<BaseLayout title={study.name} description={study.intro}>
+  <article class="container study" style={`--study-accent: ${study.accent}`}>
+    <a class="study-back" href="/cases/#illustrated-cases">← 返回案例库</a>
+    <header class="study-heading">
+      <p class="study-kicker">Atlas 外部案例 · {study.track} <span>{study.en}</span></p>
+      <h1>{study.name}</h1>
+      <p class="study-question">{study.heading}</p>
+    </header>
+    <IllustratedCaseFigure image={study.hero} variant="hero" />
+    <p class="study-intro">{study.intro}</p>
+    <dl class="study-facts">
+      {study.facts.map(([label, content]) => <div><dt>{label}</dt><dd>{content}</dd></div>)}
+    </dl>
+
+    {study.sections.map((section, i) => (
+      <section class="study-section" aria-labelledby={`study-part-${i}`}>
+        <p class="study-kicker">{i === 0 ? '01 / 场地沿革与骨架' : '02 / 空间细读'}</p>
+        <h2 id={`study-part-${i}`}>{section.title}</h2>
+        <p class="study-text">{section.copy}</p>
+        <IllustratedCaseFigure image={section.images[0]} />
+        <div class="study-pair">
+          {section.images.slice(1).map(image => <IllustratedCaseFigure image={image} />)}
+        </div>
+      </section>
+    ))}
+
+    <section class="study-section" aria-labelledby="study-lessons">
+      <p class="study-kicker">03 / 对照自己的场地</p>
+      <h2 id="study-lessons">业主可以借鉴什么？</h2>
+      <ol class="study-guide">
+        {study.guide.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+      </ol>
+      <p class="study-text">{study.limits}</p>
+      <aside class="study-aside"><p>{study.compare}</p>
+        <a href={studioContact({id: study.topic, caseId: study.slug})}>把你的场地问题带给咏迹探所 →</a>
+      </aside>
+    </section>
+
+    <section class="study-section" aria-labelledby="study-sources">
+      <h2 id="study-sources">项目与图源</h2>
+      <p class="study-text">这是 Atlas 整理的外部案例，不是咏迹探所的设计项目。单张照片和图纸的出处在图注中。</p>
+      <ul class="study-sources">
+        {study.sources.map(([title, url]) => <li><a href={url} target="_blank" rel="noopener noreferrer">{title} ↗</a></li>)}
+      </ul>
+    </section>
+
+    <section class="study-section" aria-labelledby="study-gallery" id="gallery">
+      <p class="study-kicker">04 / VISUAL INDEX</p>
+      <h2 id="study-gallery">缩略图集</h2>
+      <p class="study-text">{study.gallery.length} 张精选。点击看大图，图注仍可回到原始发表页。</p>
+      <div class="study-gallery">
+        {study.gallery.map(image => <IllustratedCaseFigure image={image} variant="thumb" />)}
+      </div>
+    </section>
+
+    <dialog class="study-dialog" id="study-photo-viewer" aria-labelledby="study-photo-title">
+      <div class="study-dialog-bar">
+        <div><p id="study-photo-title"></p><p id="study-photo-credit"></p></div>
+        <button type="button" id="study-photo-close" autofocus>关闭 ×</button>
+      </div>
+      <img id="study-photo-img" alt="" />
+      <div class="study-dialog-foot">
+        <a id="study-photo-source" target="_blank" rel="noopener noreferrer">图源 ↗</a>
+        <a id="study-photo-file" target="_blank" rel="noopener noreferrer">单独打开大图 ↗</a>
+      </div>
+    </dialog>
+  </article>
+</BaseLayout>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#study-photo-viewer');
+  const photo = document.querySelector<HTMLImageElement>('#study-photo-img');
+  const title = document.querySelector('#study-photo-title');
+  const credit = document.querySelector('#study-photo-credit');
+  const source = document.querySelector<HTMLAnchorElement>('#study-photo-source');
+  const file = document.querySelector<HTMLAnchorElement>('#study-photo-file');
+  if (viewer && photo && title && credit && source && file && typeof viewer.showModal === 'function') {
+    document.querySelectorAll<HTMLAnchorElement>('[data-study-image]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        photo.src = link.href;
+        photo.alt = link.dataset.title ?? '';
+        title.textContent = photo.alt;
+        credit.textContent = link.dataset.credit ?? '';
+        source.href = link.dataset.source ?? link.href;
+        file.href = link.href;
+        viewer.showModal();
+      });
+    });
+    viewer.querySelector('#study-photo-close')?.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+  }
+</script>
+
+<style>
+  .study { max-width: 1030px; padding-top: clamp(1.5rem, 4vw, 3.5rem); padding-bottom: 4rem; }
+  .study-back { font-size: .9rem; }
+  .study-heading { margin: 1.8rem 0 1.5rem; }
+  .study-kicker { font-size: .8rem; font-weight: 600; color: var(--study-accent); letter-spacing: .08em; }
+  .study-kicker span { display: block; margin-top: .25rem; letter-spacing: .14em; }
+  h1 { font-size: clamp(2.5rem, 7vw, 5rem); letter-spacing: -.045em; margin: .35rem 0; line-height: 1.1; }
+  h2 { font-size: clamp(1.65rem, 3.6vw, 2.55rem); margin: .35rem 0 .9rem; }
+  .study-question { font-size: clamp(1.12rem, 2.6vw, 1.6rem); margin: .65rem 0 0; }
+  .study-intro { max-width: 45rem; font-size: 1.15rem; line-height: 1.85; margin: 1.6rem 0; }
+  .study-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem 1.3rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+  .study-facts dt { font-size: .8rem; color: var(--study-accent); font-weight: 600; }
+  .study-facts dd { margin: .2rem 0 0; }
+  .study-section { margin-top: clamp(2.7rem, 6vw, 5rem); }
+  .study-text { max-width: 48rem; line-height: 1.8; margin: .6rem 0 1.3rem; }
+  .study-pair, .study-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin-top: 1.1rem; }
+  .study-gallery { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.55rem 1rem; }
+  .study-guide { margin: 1.25rem 0; padding-left: 1.25rem; max-width: 46rem; }
+  .study-guide li { padding: .7rem 0; border-top: 1px solid var(--color-border); }
+  .study-guide h3 { font-size: 1.08rem; margin: 0 0 .25rem; }
+  .study-guide p, .study-aside p { margin: 0; line-height: 1.7; }
+  .study-aside { border-left: 3px solid var(--study-accent); background: var(--color-bg-soft, #f3eee8); padding: 1rem 1.2rem; }
+  .study-aside a { display: inline-block; margin-top: .55rem; }
+  .study-sources { padding-left: 1.25rem; margin: .5rem 0; }
+  .study-sources li { margin: .25rem 0; }
+  .study-dialog { background: #201f1c; color: #fff; width: max-content; max-width: 96vw; max-height: 94dvh; padding: 0; margin: auto; border: 1px solid #595652; border-radius: 5px; }
+  .study-dialog::backdrop { background: rgba(13,12,11,.82); }
+  .study-dialog-bar, .study-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .55rem .8rem; font-size: .86rem; }
+  .study-dialog-bar p { margin: 0; }
+  #study-photo-credit { color: #ddd5ce; font-size: .75rem; }
+  #study-photo-close { cursor: pointer; white-space: nowrap; color: #fff; padding: .4rem .6rem; border: 1px solid #aca7a0; border-radius: 4px; background: none; }
+  #study-photo-img { display: block; max-width: 100%; max-height: 74dvh; object-fit: contain; margin: auto; }
+  .study-dialog-foot a { color: #fff; text-decoration: underline; }
+  @media (max-width: 600px) {
+    .study-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .study-facts, .study-pair { grid-template-columns: 1fr; }
+  }
+</style>

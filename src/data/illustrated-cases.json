@@ -1,0 +1,1064 @@
+[
+  {
+    "slug": "columbia-circle",
+    "path": "/cases/columbia-circle/",
+    "topic": "asset-reuse",
+    "track": "资产盘活",
+    "name": "上生·新所",
+    "en": "COLUMBIA CIRCLE",
+    "heading": "旧园区要分期开放，第一期先做什么？",
+    "intro": "把封闭园区打开，未必非要等所有楼都改完。上生·新所提供了一个可以对照的顺序：先利用既有建筑做出一段公众能进入的街区，再补上新的空间和功能。对还没定用途的业主，值得研究的是怎样划定一期，而不是照搬它的商户名单。",
+    "accent": "#875047",
+    "facts": [
+      [
+        "地点",
+        "上海长宁 · 延安西路1262号"
+      ],
+      [
+        "原场地",
+        "原上海生物制品研究所用地"
+      ],
+      [
+        "分期节点",
+        "一期2018年开放 · 二期2024年开放"
+      ]
+    ],
+    "hero": {
+      "id": "C001",
+      "title": "二期台阶与室外活动",
+      "credit": "朱侠",
+      "kind": "实景照片",
+      "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+      "large": "/case-studies/columbia-circle/c001.webp",
+      "body": "/case-studies/columbia-circle/c001-body.webp",
+      "thumb": "/case-studies/columbia-circle/c001-thumb.webp",
+      "width": 2560,
+      "height": 1706,
+      "diagram": false,
+      "license": null
+    },
+    "sections": [
+      {
+        "title": "先打开哪一段？",
+        "copy": "一期先修缮并重新使用既有空间，二期再补空间与功能。对照区块总平，试着在图上找一段不用等后续建设也能独立开放的场地。",
+        "images": [
+          {
+            "id": "C002",
+            "title": "区块总平与二期铺装平面",
+            "credit": "张唐景观",
+            "kind": "平面与剖面",
+            "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+            "large": "/case-studies/columbia-circle/c002.webp",
+            "body": "/case-studies/columbia-circle/c002-body.webp",
+            "thumb": "/case-studies/columbia-circle/c002-thumb.webp",
+            "width": 2560,
+            "height": 1282,
+            "diagram": true,
+            "license": null
+          },
+          {
+            "id": "C003",
+            "title": "开放后的泳池院落 · 2018",
+            "credit": "WQL · CC BY-SA 4.0",
+            "kind": "实景照片",
+            "source": "https://commons.wikimedia.org/wiki/File:Columbia_Country_Club_06.jpg",
+            "large": "/case-studies/columbia-circle/c003.webp",
+            "body": "/case-studies/columbia-circle/c003-body.webp",
+            "thumb": "/case-studies/columbia-circle/c003-thumb.webp",
+            "width": 2600,
+            "height": 1950,
+            "diagram": false,
+            "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+          },
+          {
+            "id": "C004",
+            "title": "孙科别墅花园",
+            "credit": "朱侠",
+            "kind": "实景照片",
+            "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+            "large": "/case-studies/columbia-circle/c004.webp",
+            "body": "/case-studies/columbia-circle/c004-body.webp",
+            "thumb": "/case-studies/columbia-circle/c004-thumb.webp",
+            "width": 2560,
+            "height": 1888,
+            "diagram": false,
+            "license": null
+          }
+        ]
+      },
+      {
+        "title": "新空间怎么接上旧园区？",
+        "copy": "二期要补的不只是面积。看大图里庭院和上下层的关系，再对照空中连廊与地面步道。连通不只是建一座桥，也要看人在不进店的情况下能不能继续走。",
+        "images": [
+          {
+            "id": "C007",
+            "title": "二期连廊与多层步行空间",
+            "credit": "欧华尔项目页",
+            "kind": "实景照片",
+            "source": "https://www.ovalpartnership.com/zh/project/Columbia-Circle-Phase-II",
+            "large": "/case-studies/columbia-circle/c007.webp",
+            "body": "/case-studies/columbia-circle/c007-body.webp",
+            "thumb": "/case-studies/columbia-circle/c007-thumb.webp",
+            "width": 2000,
+            "height": 1505,
+            "diagram": false,
+            "license": null
+          },
+          {
+            "id": "C005",
+            "title": "二期空中连廊",
+            "credit": "朱侠",
+            "kind": "实景照片",
+            "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+            "large": "/case-studies/columbia-circle/c005.webp",
+            "body": "/case-studies/columbia-circle/c005-body.webp",
+            "thumb": "/case-studies/columbia-circle/c005-thumb.webp",
+            "width": 2560,
+            "height": 1706,
+            "diagram": false,
+            "license": null
+          },
+          {
+            "id": "C006",
+            "title": "二期步道与上方连廊",
+            "credit": "姚瑜",
+            "kind": "实景照片",
+            "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+            "large": "/case-studies/columbia-circle/c006.webp",
+            "body": "/case-studies/columbia-circle/c006-body.webp",
+            "thumb": "/case-studies/columbia-circle/c006-thumb.webp",
+            "width": 2560,
+            "height": 1753,
+            "diagram": false,
+            "license": null
+          }
+        ]
+      }
+    ],
+    "guide": [
+      [
+        "先画真正能开的范围",
+        "找出一期对外的入口、公众能走的路线和后勤进入点。再问，如果二期暂时不动，这一段能否单独管理、维护和开放。"
+      ],
+      [
+        "从现有建筑倒推用途",
+        "先区分必须保留、可调整、目前不宜开放的空间，再比较日常活动、展览、轻量商业或办公等使用需求。别先决定「做个文创园」，再反推所有旧楼。"
+      ],
+      [
+        "把第二期留给一期还回答不了的问题",
+        "一期可以帮助观察来的人是谁、哪里愿意停留、内部路线有没有断点。保留连接未来场地的接口，再决定后续补的是空间、业态，还是运营能力。"
+      ]
+    ],
+    "limits": "中心城区区位、历史建筑条件和运营资源不一定可复制。公开资料能证明两期如何推进，不能据此推出一期降低了多少投入、哪种业态更赚钱，或其他园区也能取得相同结果。",
+    "compare": "你手上的场地里，哪一栋楼、哪个院子，能形成一个独立的「先开单元」？它缺的是入口，还是一个明确的使用理由？",
+    "photos": {
+      "C001": {
+        "id": "C001",
+        "title": "二期台阶与室外活动",
+        "credit": "朱侠",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c001.webp",
+        "body": "/case-studies/columbia-circle/c001-body.webp",
+        "thumb": "/case-studies/columbia-circle/c001-thumb.webp",
+        "width": 2560,
+        "height": 1706,
+        "diagram": false,
+        "license": null
+      },
+      "C002": {
+        "id": "C002",
+        "title": "区块总平与二期铺装平面",
+        "credit": "张唐景观",
+        "kind": "平面与剖面",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c002.webp",
+        "body": "/case-studies/columbia-circle/c002-body.webp",
+        "thumb": "/case-studies/columbia-circle/c002-thumb.webp",
+        "width": 2560,
+        "height": 1282,
+        "diagram": true,
+        "license": null
+      },
+      "C003": {
+        "id": "C003",
+        "title": "开放后的泳池院落 · 2018",
+        "credit": "WQL · CC BY-SA 4.0",
+        "kind": "实景照片",
+        "source": "https://commons.wikimedia.org/wiki/File:Columbia_Country_Club_06.jpg",
+        "large": "/case-studies/columbia-circle/c003.webp",
+        "body": "/case-studies/columbia-circle/c003-body.webp",
+        "thumb": "/case-studies/columbia-circle/c003-thumb.webp",
+        "width": 2600,
+        "height": 1950,
+        "diagram": false,
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "C004": {
+        "id": "C004",
+        "title": "孙科别墅花园",
+        "credit": "朱侠",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c004.webp",
+        "body": "/case-studies/columbia-circle/c004-body.webp",
+        "thumb": "/case-studies/columbia-circle/c004-thumb.webp",
+        "width": 2560,
+        "height": 1888,
+        "diagram": false,
+        "license": null
+      },
+      "C007": {
+        "id": "C007",
+        "title": "二期连廊与多层步行空间",
+        "credit": "欧华尔项目页",
+        "kind": "实景照片",
+        "source": "https://www.ovalpartnership.com/zh/project/Columbia-Circle-Phase-II",
+        "large": "/case-studies/columbia-circle/c007.webp",
+        "body": "/case-studies/columbia-circle/c007-body.webp",
+        "thumb": "/case-studies/columbia-circle/c007-thumb.webp",
+        "width": 2000,
+        "height": 1505,
+        "diagram": false,
+        "license": null
+      },
+      "C005": {
+        "id": "C005",
+        "title": "二期空中连廊",
+        "credit": "朱侠",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c005.webp",
+        "body": "/case-studies/columbia-circle/c005-body.webp",
+        "thumb": "/case-studies/columbia-circle/c005-thumb.webp",
+        "width": 2560,
+        "height": 1706,
+        "diagram": false,
+        "license": null
+      },
+      "C006": {
+        "id": "C006",
+        "title": "二期步道与上方连廊",
+        "credit": "姚瑜",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c006.webp",
+        "body": "/case-studies/columbia-circle/c006-body.webp",
+        "thumb": "/case-studies/columbia-circle/c006-thumb.webp",
+        "width": 2560,
+        "height": 1753,
+        "diagram": false,
+        "license": null
+      },
+      "C008": {
+        "id": "C008",
+        "title": "广场与历史建筑",
+        "credit": "West 8 项目页，单图摄影署名未区分",
+        "kind": "实景照片",
+        "source": "https://www.west8.com/projects/columbia-circle/",
+        "large": "/case-studies/columbia-circle/c008.webp",
+        "body": "/case-studies/columbia-circle/c008-body.webp",
+        "thumb": "/case-studies/columbia-circle/c008-thumb.webp",
+        "width": 1920,
+        "height": 1281,
+        "diagram": false,
+        "license": null
+      },
+      "C009": {
+        "id": "C009",
+        "title": "建筑布局模型鸟瞰",
+        "credit": "张唐景观",
+        "kind": "模型与研究",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c009.webp",
+        "body": "/case-studies/columbia-circle/c009-body.webp",
+        "thumb": "/case-studies/columbia-circle/c009-thumb.webp",
+        "width": 2560,
+        "height": 800,
+        "diagram": true,
+        "license": null
+      },
+      "C010": {
+        "id": "C010",
+        "title": "园区入口与沿街界面",
+        "credit": "上海市规资局发布，未列摄影署名",
+        "kind": "实景照片",
+        "source": "https://ghzyj.sh.gov.cn/cn/20230111/dd4065f7bf46488aa38efd20154b4159.html",
+        "large": "/case-studies/columbia-circle/c010.webp",
+        "body": "/case-studies/columbia-circle/c010-body.webp",
+        "thumb": "/case-studies/columbia-circle/c010-thumb.webp",
+        "width": 1080,
+        "height": 720,
+        "diagram": false,
+        "license": null
+      },
+      "C011": {
+        "id": "C011",
+        "title": "花纹铺装与休憩位置",
+        "credit": "赵欢",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c011.webp",
+        "body": "/case-studies/columbia-circle/c011-body.webp",
+        "thumb": "/case-studies/columbia-circle/c011-thumb.webp",
+        "width": 2560,
+        "height": 1706,
+        "diagram": false,
+        "license": null
+      },
+      "C012": {
+        "id": "C012",
+        "title": "树下大平台",
+        "credit": "姚瑜",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c012.webp",
+        "body": "/case-studies/columbia-circle/c012-body.webp",
+        "thumb": "/case-studies/columbia-circle/c012-thumb.webp",
+        "width": 2560,
+        "height": 1808,
+        "diagram": false,
+        "license": null
+      },
+      "C013": {
+        "id": "C013",
+        "title": "二期层叠绿化与步行空间",
+        "credit": "朱侠",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c013.webp",
+        "body": "/case-studies/columbia-circle/c013-body.webp",
+        "thumb": "/case-studies/columbia-circle/c013-thumb.webp",
+        "width": 2560,
+        "height": 1891,
+        "diagram": false,
+        "license": null
+      }
+    },
+    "sources": [
+      [
+        "上海市规资局 · 一期开放与二期建设",
+        "https://ghzyj.sh.gov.cn/cn/20230111/dd4065f7bf46488aa38efd20154b4159.html"
+      ],
+      [
+        "OMA · Columbia Circle 总体规划",
+        "https://www.oma.com/projects/columbia-circle"
+      ],
+      [
+        "欧华尔 · 上生·新所二期总体规划与空间说明",
+        "https://www.ovalpartnership.com/zh/project/Columbia-Circle-Phase-II"
+      ],
+      [
+        "张唐景观 · 区块总平、二期铺装平面及模型",
+        "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html"
+      ],
+      [
+        "万科 · 2024半年业绩材料，第21页",
+        "https://www.vanke.com/upload/file/2024-09-02/e51e45de-9e82-4112-8348-ae5d34d2adf5.pdf#page=21"
+      ],
+      [
+        "Wikimedia Commons · WQL 摄影原档及许可",
+        "https://commons.wikimedia.org/wiki/File:Columbia_Country_Club_06.jpg"
+      ]
+    ],
+    "gallery": [
+      {
+        "id": "C003",
+        "title": "开放后的泳池院落 · 2018",
+        "credit": "WQL · CC BY-SA 4.0",
+        "kind": "实景照片",
+        "source": "https://commons.wikimedia.org/wiki/File:Columbia_Country_Club_06.jpg",
+        "large": "/case-studies/columbia-circle/c003.webp",
+        "body": "/case-studies/columbia-circle/c003-body.webp",
+        "thumb": "/case-studies/columbia-circle/c003-thumb.webp",
+        "width": 2600,
+        "height": 1950,
+        "diagram": false,
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        "id": "C004",
+        "title": "孙科别墅花园",
+        "credit": "朱侠",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c004.webp",
+        "body": "/case-studies/columbia-circle/c004-body.webp",
+        "thumb": "/case-studies/columbia-circle/c004-thumb.webp",
+        "width": 2560,
+        "height": 1888,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "C008",
+        "title": "广场与历史建筑",
+        "credit": "West 8 项目页，单图摄影署名未区分",
+        "kind": "实景照片",
+        "source": "https://www.west8.com/projects/columbia-circle/",
+        "large": "/case-studies/columbia-circle/c008.webp",
+        "body": "/case-studies/columbia-circle/c008-body.webp",
+        "thumb": "/case-studies/columbia-circle/c008-thumb.webp",
+        "width": 1920,
+        "height": 1281,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "C009",
+        "title": "建筑布局模型鸟瞰",
+        "credit": "张唐景观",
+        "kind": "模型与研究",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c009.webp",
+        "body": "/case-studies/columbia-circle/c009-body.webp",
+        "thumb": "/case-studies/columbia-circle/c009-thumb.webp",
+        "width": 2560,
+        "height": 800,
+        "diagram": true,
+        "license": null
+      },
+      {
+        "id": "C002",
+        "title": "区块总平与二期铺装平面",
+        "credit": "张唐景观",
+        "kind": "平面与剖面",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c002.webp",
+        "body": "/case-studies/columbia-circle/c002-body.webp",
+        "thumb": "/case-studies/columbia-circle/c002-thumb.webp",
+        "width": 2560,
+        "height": 1282,
+        "diagram": true,
+        "license": null
+      },
+      {
+        "id": "C010",
+        "title": "园区入口与沿街界面",
+        "credit": "上海市规资局发布，未列摄影署名",
+        "kind": "实景照片",
+        "source": "https://ghzyj.sh.gov.cn/cn/20230111/dd4065f7bf46488aa38efd20154b4159.html",
+        "large": "/case-studies/columbia-circle/c010.webp",
+        "body": "/case-studies/columbia-circle/c010-body.webp",
+        "thumb": "/case-studies/columbia-circle/c010-thumb.webp",
+        "width": 1080,
+        "height": 720,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "C011",
+        "title": "花纹铺装与休憩位置",
+        "credit": "赵欢",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c011.webp",
+        "body": "/case-studies/columbia-circle/c011-body.webp",
+        "thumb": "/case-studies/columbia-circle/c011-thumb.webp",
+        "width": 2560,
+        "height": 1706,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "C001",
+        "title": "二期台阶与室外活动",
+        "credit": "朱侠",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c001.webp",
+        "body": "/case-studies/columbia-circle/c001-body.webp",
+        "thumb": "/case-studies/columbia-circle/c001-thumb.webp",
+        "width": 2560,
+        "height": 1706,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "C005",
+        "title": "二期空中连廊",
+        "credit": "朱侠",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c005.webp",
+        "body": "/case-studies/columbia-circle/c005-body.webp",
+        "thumb": "/case-studies/columbia-circle/c005-thumb.webp",
+        "width": 2560,
+        "height": 1706,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "C007",
+        "title": "二期连廊与多层步行空间",
+        "credit": "欧华尔项目页",
+        "kind": "实景照片",
+        "source": "https://www.ovalpartnership.com/zh/project/Columbia-Circle-Phase-II",
+        "large": "/case-studies/columbia-circle/c007.webp",
+        "body": "/case-studies/columbia-circle/c007-body.webp",
+        "thumb": "/case-studies/columbia-circle/c007-thumb.webp",
+        "width": 2000,
+        "height": 1505,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "C012",
+        "title": "树下大平台",
+        "credit": "姚瑜",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c012.webp",
+        "body": "/case-studies/columbia-circle/c012-body.webp",
+        "thumb": "/case-studies/columbia-circle/c012-thumb.webp",
+        "width": 2560,
+        "height": 1808,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "C013",
+        "title": "二期层叠绿化与步行空间",
+        "credit": "朱侠",
+        "kind": "实景照片",
+        "source": "https://mooool.com/columbian-circle-phase-ii-and-sunke-mansion-landscape-preservation-and-design-by-zt-studio.html",
+        "large": "/case-studies/columbia-circle/c013.webp",
+        "body": "/case-studies/columbia-circle/c013-body.webp",
+        "thumb": "/case-studies/columbia-circle/c013-thumb.webp",
+        "width": 2560,
+        "height": 1891,
+        "diagram": false,
+        "license": null
+      }
+    ]
+  },
+  {
+    "slug": "caoyang-centennial-park",
+    "path": "/cases/caoyang-centennial-park/",
+    "topic": "public-space",
+    "track": "公共空间",
+    "name": "曹杨百禧公园",
+    "en": "CAOYANG CENTENNIAL PARK",
+    "heading": "一条狭长的闲置地，怎么接回社区日常？",
+    "intro": "百禧公园的起点是一条铁路支线留下的狭长空间，后来做过农贸市场。市场退出后，要解决的不只是增加绿化，还包括怎么让社区居民重新走进来、走得过去，并在需要的地方停下来。",
+    "accent": "#37635B",
+    "facts": [
+      [
+        "地点",
+        "上海普陀 · 曹杨路875号"
+      ],
+      [
+        "原场地",
+        "铁路支线 → 农贸市场 → 闲置空间"
+      ],
+      [
+        "建成",
+        "2021年 · 设计发表资料记载"
+      ]
+    ],
+    "hero": {
+      "id": "P001",
+      "title": "北段曹杨路入口鸟瞰",
+      "credit": "朱润资",
+      "kind": "历史与现状",
+      "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+      "large": "/case-studies/caoyang-centennial-park/p001.webp",
+      "body": "/case-studies/caoyang-centennial-park/p001-body.webp",
+      "thumb": "/case-studies/caoyang-centennial-park/p001-thumb.webp",
+      "width": 2500,
+      "height": 1665,
+      "diagram": false,
+      "license": null
+    },
+    "sections": [
+      {
+        "title": "旧菜场怎样接回社区？",
+        "copy": "铁路支线曾被用作市场，留下的是紧邻街巷的一条窄带。把 2020 年菜场照片、建成后的天桥和全线总平对照起来看。前后两张不是同一机位。",
+        "images": [
+          {
+            "id": "P002",
+            "title": "全线总平图",
+            "credit": "刘宇扬建筑事务所项目资料",
+            "kind": "平面与剖面",
+            "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+            "large": "/case-studies/caoyang-centennial-park/p002.webp",
+            "body": "/case-studies/caoyang-centennial-park/p002-body.webp",
+            "thumb": "/case-studies/caoyang-centennial-park/p002-thumb.webp",
+            "width": 2500,
+            "height": 1765,
+            "diagram": true,
+            "license": null
+          },
+          {
+            "id": "P003",
+            "title": "曹杨铁路农贸市场 · 2020",
+            "credit": "刘宇扬建筑事务所发表页，未列摄影署名",
+            "kind": "历史与现状",
+            "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+            "large": "/case-studies/caoyang-centennial-park/p003.webp",
+            "body": "/case-studies/caoyang-centennial-park/p003-body.webp",
+            "thumb": "/case-studies/caoyang-centennial-park/p003-thumb.webp",
+            "width": 2500,
+            "height": 1875,
+            "diagram": false,
+            "license": null
+          },
+          {
+            "id": "P004",
+            "title": "兰溪路跨街天桥",
+            "credit": "朱润资",
+            "kind": "实景照片",
+            "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+            "large": "/case-studies/caoyang-centennial-park/p004.webp",
+            "body": "/case-studies/caoyang-centennial-park/p004-body.webp",
+            "thumb": "/case-studies/caoyang-centennial-park/p004-thumb.webp",
+            "width": 2500,
+            "height": 1875,
+            "diagram": false,
+            "license": null
+          }
+        ]
+      },
+      {
+        "title": "在窄带里，通行和停留怎么分？",
+        "copy": "剖面能让人看懂半地下、地面和高处三种标高的关系。桥下留出停留空间，局部还设置了进入下沉空间的入口。这不是一套沿全线连续复制的三层做法。",
+        "images": [
+          {
+            "id": "P007",
+            "title": "横剖面 09",
+            "credit": "刘宇扬建筑事务所项目资料／建日筑闻转刊",
+            "kind": "平面与剖面",
+            "source": "https://www.trueart.com/news/514070.html",
+            "large": "/case-studies/caoyang-centennial-park/p007.webp",
+            "body": "/case-studies/caoyang-centennial-park/p007-body.webp",
+            "thumb": "/case-studies/caoyang-centennial-park/p007-thumb.webp",
+            "width": 800,
+            "height": 565,
+            "diagram": true,
+            "license": null
+          },
+          {
+            "id": "P005",
+            "title": "沙田月台下活动空间",
+            "credit": "朱润资",
+            "kind": "实景照片",
+            "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+            "large": "/case-studies/caoyang-centennial-park/p005.webp",
+            "body": "/case-studies/caoyang-centennial-park/p005-body.webp",
+            "thumb": "/case-studies/caoyang-centennial-park/p005-thumb.webp",
+            "width": 2500,
+            "height": 1875,
+            "diagram": false,
+            "license": null
+          },
+          {
+            "id": "P006",
+            "title": "廊桥与南段地下室入口",
+            "credit": "朱润资",
+            "kind": "实景照片",
+            "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+            "large": "/case-studies/caoyang-centennial-park/p006.webp",
+            "body": "/case-studies/caoyang-centennial-park/p006-body.webp",
+            "thumb": "/case-studies/caoyang-centennial-park/p006-thumb.webp",
+            "width": 2500,
+            "height": 1875,
+            "diagram": false,
+            "license": null
+          }
+        ]
+      }
+    ],
+    "guide": [
+      [
+        "从居民每天怎么走开始",
+        "先画住宅、学校、市场或车站之间的真实路线，记下现状绕行、过街和等候的位置。再判断是入口问题，还是路线本身不连贯。"
+      ],
+      [
+        "把有限的宽度留给有理由停下来的地方",
+        "在有停留需求的节点比较座椅、遮阴、活动空间怎样安排。其他段落保持好走就有价值，不必每一米都填满设施。"
+      ],
+      [
+        "高线是这个项目的一种解法",
+        "如果地面已经可以安全连续通行，普通地面步道也可能更合适。增加高差的方案要同时考察可达性、维护和公共开放方式。"
+      ]
+    ],
+    "limits": "公园嵌在成熟社区内，周边已有日常出行和公共服务。这个案例能帮助理解狭长空间怎么连接社区，不能证明架空步道适合每一块地，也不能用公开照片判断全线无障碍、夜间开放或维护成本。",
+    "compare": "如果你手上的地只有一条窄带，先去看三个点：居民从哪里进、哪里过不去、哪里确实有人需要坐一会儿。",
+    "photos": {
+      "P001": {
+        "id": "P001",
+        "title": "北段曹杨路入口鸟瞰",
+        "credit": "朱润资",
+        "kind": "历史与现状",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p001.webp",
+        "body": "/case-studies/caoyang-centennial-park/p001-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p001-thumb.webp",
+        "width": 2500,
+        "height": 1665,
+        "diagram": false,
+        "license": null
+      },
+      "P002": {
+        "id": "P002",
+        "title": "全线总平图",
+        "credit": "刘宇扬建筑事务所项目资料",
+        "kind": "平面与剖面",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p002.webp",
+        "body": "/case-studies/caoyang-centennial-park/p002-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p002-thumb.webp",
+        "width": 2500,
+        "height": 1765,
+        "diagram": true,
+        "license": null
+      },
+      "P003": {
+        "id": "P003",
+        "title": "曹杨铁路农贸市场 · 2020",
+        "credit": "刘宇扬建筑事务所发表页，未列摄影署名",
+        "kind": "历史与现状",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p003.webp",
+        "body": "/case-studies/caoyang-centennial-park/p003-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p003-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      "P004": {
+        "id": "P004",
+        "title": "兰溪路跨街天桥",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p004.webp",
+        "body": "/case-studies/caoyang-centennial-park/p004-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p004-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      "P007": {
+        "id": "P007",
+        "title": "横剖面 09",
+        "credit": "刘宇扬建筑事务所项目资料／建日筑闻转刊",
+        "kind": "平面与剖面",
+        "source": "https://www.trueart.com/news/514070.html",
+        "large": "/case-studies/caoyang-centennial-park/p007.webp",
+        "body": "/case-studies/caoyang-centennial-park/p007-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p007-thumb.webp",
+        "width": 800,
+        "height": 565,
+        "diagram": true,
+        "license": null
+      },
+      "P005": {
+        "id": "P005",
+        "title": "沙田月台下活动空间",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p005.webp",
+        "body": "/case-studies/caoyang-centennial-park/p005-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p005-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      "P006": {
+        "id": "P006",
+        "title": "廊桥与南段地下室入口",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p006.webp",
+        "body": "/case-studies/caoyang-centennial-park/p006-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p006-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      "P008": {
+        "id": "P008",
+        "title": "北段曹杨路入口夜景",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p008.webp",
+        "body": "/case-studies/caoyang-centennial-park/p008-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p008-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      "P009": {
+        "id": "P009",
+        "title": "北段多功能活动场",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p009.webp",
+        "body": "/case-studies/caoyang-centennial-park/p009-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p009-thumb.webp",
+        "width": 2500,
+        "height": 1666,
+        "diagram": false,
+        "license": null
+      },
+      "P010": {
+        "id": "P010",
+        "title": "南段沙田月台",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p010.webp",
+        "body": "/case-studies/caoyang-centennial-park/p010-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p010-thumb.webp",
+        "width": 2500,
+        "height": 1665,
+        "diagram": false,
+        "license": null
+      },
+      "P011": {
+        "id": "P011",
+        "title": "南段七夕廊桥",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p011.webp",
+        "body": "/case-studies/caoyang-centennial-park/p011-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p011-thumb.webp",
+        "width": 2500,
+        "height": 1665,
+        "diagram": false,
+        "license": null
+      },
+      "P012": {
+        "id": "P012",
+        "title": "分层步道轴测爆炸图",
+        "credit": "刘宇扬建筑事务所项目资料",
+        "kind": "区位与图解",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p012.webp",
+        "body": "/case-studies/caoyang-centennial-park/p012-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p012-thumb.webp",
+        "width": 2147,
+        "height": 1291,
+        "diagram": true,
+        "license": null
+      },
+      "P013": {
+        "id": "P013",
+        "title": "全线纵向剖面",
+        "credit": "刘宇扬建筑事务所项目资料／建日筑闻转刊",
+        "kind": "平面与剖面",
+        "source": "https://www.trueart.com/news/514070.html",
+        "large": "/case-studies/caoyang-centennial-park/p013.webp",
+        "body": "/case-studies/caoyang-centennial-park/p013-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p013-thumb.webp",
+        "width": 1080,
+        "height": 264,
+        "diagram": true,
+        "license": null
+      }
+    },
+    "sources": [
+      [
+        "刘宇扬建筑事务所 · 全线总平、实景和项目资料",
+        "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html"
+      ],
+      [
+        "上海城市空间艺术季 · 百禧公园展场与原用途",
+        "https://www.susas.com.cn/2021susas/sample02_preface_0.html"
+      ],
+      [
+        "上海市普陀区规划资源局 · 曹杨社区更新案例",
+        "https://www.shpt.gov.cn/gtj-zfbm/tpxinwen-gtj/20251126/965414.html"
+      ],
+      [
+        "节点剖面与纵剖发表页",
+        "https://www.trueart.com/news/514070.html"
+      ],
+      [
+        "上海城市空间艺术季 · 曹杨展场导览",
+        "https://www.susas.com.cn/2021susas/download/SUSAS2021GUIDE.pdf#page=74"
+      ]
+    ],
+    "gallery": [
+      {
+        "id": "P003",
+        "title": "曹杨铁路农贸市场 · 2020",
+        "credit": "刘宇扬建筑事务所发表页，未列摄影署名",
+        "kind": "历史与现状",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p003.webp",
+        "body": "/case-studies/caoyang-centennial-park/p003-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p003-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P001",
+        "title": "北段曹杨路入口鸟瞰",
+        "credit": "朱润资",
+        "kind": "历史与现状",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p001.webp",
+        "body": "/case-studies/caoyang-centennial-park/p001-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p001-thumb.webp",
+        "width": 2500,
+        "height": 1665,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P008",
+        "title": "北段曹杨路入口夜景",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p008.webp",
+        "body": "/case-studies/caoyang-centennial-park/p008-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p008-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P004",
+        "title": "兰溪路跨街天桥",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p004.webp",
+        "body": "/case-studies/caoyang-centennial-park/p004-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p004-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P009",
+        "title": "北段多功能活动场",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p009.webp",
+        "body": "/case-studies/caoyang-centennial-park/p009-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p009-thumb.webp",
+        "width": 2500,
+        "height": 1666,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P005",
+        "title": "沙田月台下活动空间",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p005.webp",
+        "body": "/case-studies/caoyang-centennial-park/p005-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p005-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P010",
+        "title": "南段沙田月台",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p010.webp",
+        "body": "/case-studies/caoyang-centennial-park/p010-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p010-thumb.webp",
+        "width": 2500,
+        "height": 1665,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P011",
+        "title": "南段七夕廊桥",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p011.webp",
+        "body": "/case-studies/caoyang-centennial-park/p011-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p011-thumb.webp",
+        "width": 2500,
+        "height": 1665,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P006",
+        "title": "廊桥与南段地下室入口",
+        "credit": "朱润资",
+        "kind": "实景照片",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p006.webp",
+        "body": "/case-studies/caoyang-centennial-park/p006-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p006-thumb.webp",
+        "width": 2500,
+        "height": 1875,
+        "diagram": false,
+        "license": null
+      },
+      {
+        "id": "P012",
+        "title": "分层步道轴测爆炸图",
+        "credit": "刘宇扬建筑事务所项目资料",
+        "kind": "区位与图解",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p012.webp",
+        "body": "/case-studies/caoyang-centennial-park/p012-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p012-thumb.webp",
+        "width": 2147,
+        "height": 1291,
+        "diagram": true,
+        "license": null
+      },
+      {
+        "id": "P002",
+        "title": "全线总平图",
+        "credit": "刘宇扬建筑事务所项目资料",
+        "kind": "平面与剖面",
+        "source": "https://mooool.com/putuo-caoyang-centennial-park-by-atelier-liu-yuyang-architects.html",
+        "large": "/case-studies/caoyang-centennial-park/p002.webp",
+        "body": "/case-studies/caoyang-centennial-park/p002-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p002-thumb.webp",
+        "width": 2500,
+        "height": 1765,
+        "diagram": true,
+        "license": null
+      },
+      {
+        "id": "P013",
+        "title": "全线纵向剖面",
+        "credit": "刘宇扬建筑事务所项目资料／建日筑闻转刊",
+        "kind": "平面与剖面",
+        "source": "https://www.trueart.com/news/514070.html",
+        "large": "/case-studies/caoyang-centennial-park/p013.webp",
+        "body": "/case-studies/caoyang-centennial-park/p013-body.webp",
+        "thumb": "/case-studies/caoyang-centennial-park/p013-thumb.webp",
+        "width": 1080,
+        "height": 264,
+        "diagram": true,
+        "license": null
+      }
+    ]
+  }
+]

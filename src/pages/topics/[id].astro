@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { renewalTopics, studio, studioContact } from '../../data/renewal-topics';
+import studies from '../../data/illustrated-cases.json';
 
 export function getStaticPaths() {
   return renewalTopics.map(topic => ({ params: { id: topic.id }, props: { topic } }));
@@ -8,6 +9,7 @@ export function getStaticPaths() {
 
 const { topic } = Astro.props;
 const alternate = renewalTopics.find(item => item.id !== topic.id)!;
+const study = studies.find(item => item.topic === topic.id);
 ---
 
 <BaseLayout title={topic.title} description={topic.description}>
@@ -37,6 +39,13 @@ const alternate = renewalTopics.find(item => item.id !== topic.id)!;
       <a href={`${studio}/projects/${topic.caseId}/`}>在咏迹探所查看项目详情 →</a>
     </section>
 
+    {study && <section class="renewal-example" aria-labelledby="atlas-case-heading">
+      <p class="renewal-kicker">外部参考 · Atlas 案例库</p>
+      <h2 id="atlas-case-heading">{study.name}</h2>
+      <p>{study.heading}</p>
+      <a href={study.path}>查看实景、图纸与缩略图集 →</a>
+    </section>}
+
     <section class="renewal-contact" aria-labelledby="next-step-heading">
       <h2 id="next-step-heading">把这个问题带到你的场地</h2>
       <p>告诉我们场地在哪、现在怎么用、最想判断什么。用途或预算还没定，也可以先沟通。</p>
@@ -56,6 +65,7 @@ const alternate = renewalTopics.find(item => item.id !== topic.id)!;
   .renewal-checks { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; padding: 0; margin: 1.25rem 0 3rem; }
   .renewal-checks li { padding-top: .85rem; border-top: 1px solid var(--color-border); }
   .renewal-checks h3 { font-size: 1.05rem; }
+  .renewal-example { margin-top: 2rem; }
   .renewal-example figure { margin: 1rem 0; }
   .renewal-example img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
   .renewal-example figcaption { color: var(--color-text-secondary); font-size: .82rem; padding-top: .5rem; }
