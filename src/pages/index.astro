@@ -37,6 +37,11 @@ const books = (await getCollection('books')).slice(0, 6);
 
     <section id="renewal-topics" class="home-section renewal-topics" aria-labelledby="topics-heading">
       <div class="home-section-header"><h2 id="topics-heading">两个方向，找你的场地参考</h2></div>
+      <form action="/search/" method="GET" class="reference-search" role="search" aria-label="Atlas 资料搜索">
+        <input type="search" name="q" aria-label="搜索案例、材料或书目" class="search-input"
+          placeholder="搜案例、材料、书目，例如公园或旧厂房" />
+        <button type="submit" class="btn-search">搜索</button>
+      </form>
       <div class="renewal-grid">
         {renewalTopics.map(topic => (
           <a class="renewal-card" href={`/topics/${topic.id}/`}>
@@ -89,20 +94,7 @@ const books = (await getCollection('books')).slice(0, 6);
 
     <section class="home-section atlas-library-intro" id="atlas-library" aria-labelledby="library-heading">
       <div class="home-section-header"><h2 id="library-heading">继续查建筑资料</h2></div>
-      <p>案例、材料手册和阅读书目，仍然可以直接搜索和浏览。</p>
-    </section>
-    <section class="home-section" style="max-width: 640px; margin: 0 auto var(--space-xl);">
-      <form action="/search/" method="GET" style="display: flex; gap: var(--space-sm);">
-        <input
-          type="text"
-          name="q"
-          aria-label="搜索案例、材料或书目"
-          class="search-input"
-          placeholder="搜索建筑师、材料、建筑类型、书名……"
-          style="margin-bottom: 0;"
-        />
-        <button type="submit" class="btn-search">搜索</button>
-      </form>
+      <p>按类别浏览案例、材料手册和阅读书目。</p>
     </section>
 
     <section class="home-section">
@@ -146,6 +138,9 @@ const books = (await getCollection('books')).slice(0, 6);
   .renewal-primary { background: #393831; color: #fff; padding: .58rem .95rem; }
   .renewal-primary:hover { background: #62423d; color: #fff; }
   .renewal-topics, .atlas-library-intro { scroll-margin-top: 9rem; }
+  .reference-search { display: flex; align-items: stretch; gap: var(--space-sm); max-width: 640px; margin-bottom: var(--space-md); }
+  .reference-search .search-input { min-width: 0; margin-bottom: 0; }
+  .reference-search button { flex-shrink: 0; }
   .renewal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.85rem, 2vw, 1.55rem); }
   .renewal-card { display: block; border: 1px solid var(--color-border); background: var(--color-surface); }
   .renewal-card:hover, .renewal-card:focus-visible { color: var(--color-text); border-color: #904b43; }

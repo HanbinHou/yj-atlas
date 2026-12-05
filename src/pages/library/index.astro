@@ -23,6 +23,7 @@ const categories = [...new Set(books.map(b => b.category).filter(Boolean))].sort
         {total} 本建筑藏书，约 {totalGb} GB。书目全部公开，<strong>注册会员后可获取下载链接</strong>。
         {hidden > 0 && <span class="lib-extra">另有 {hidden} 份论文、规范与资料正在整理，暂不上架。</span>}
       </p>
+      <p><a href="/books/">按主题浏览阅读书目 →</a></p>
     </header>
 
     <section class="member-bar" id="member-bar">

@@ -6,12 +6,10 @@ const currentPath = Astro.url.pathname;
   <div class="header-inner">
     <a href="/" class="site-title"><img src="/brand-yj-seal.png" width="29" height="29" alt="" />YJ Atlas</a>
     <nav class="site-nav" aria-label="主导航">
-      <a href="/#renewal-topics" class={currentPath.startsWith('/topics/') ? 'active' : ''}>找参考</a>
-      <a href="/cases/" class={currentPath.startsWith('/cases') ? 'active' : ''}>案例</a>
+      <a href="/#renewal-topics" class={currentPath === '/' || currentPath.startsWith('/topics/') || currentPath.startsWith('/search') ? 'active' : ''}>找参考</a>
+      <a href="/cases/" class={currentPath.startsWith('/cases') ? 'active' : ''}>案例库</a>
       <a href="/materials/" class={currentPath.startsWith('/materials') ? 'active' : ''}>材料</a>
-      <a href="/books/" class={currentPath.startsWith('/books') ? 'active' : ''}>书目</a>
-      <a href="/library/" class={currentPath.startsWith('/library') ? 'active' : ''}>书库</a>
-      <a href="/search/" class={currentPath.startsWith('/search') ? 'active' : ''}>搜索</a>
+      <a href="/library/" class={currentPath.startsWith('/library') || currentPath.startsWith('/books') ? 'active' : ''}>书库</a>
       <a href="/contact/" class={currentPath.startsWith('/contact') ? 'active' : ''}>联系我</a>
     </nav>
   </div>
