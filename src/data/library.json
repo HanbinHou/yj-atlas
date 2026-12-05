@@ -10,7 +10,7 @@
     "sizeMb": 18.3,
     "cover": "/images/library/YJ-0065.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -24,7 +24,7 @@
     "sizeMb": 62.9,
     "cover": "/images/library/YJ-0052.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -38,7 +38,7 @@
     "sizeMb": 101.2,
     "cover": "/images/library/YJ-0060.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -52,7 +52,7 @@
     "sizeMb": 128.9,
     "cover": "/images/library/YJ-0073.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -66,7 +66,7 @@
     "sizeMb": 10.9,
     "cover": "/images/library/YJ-0030.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -80,7 +80,7 @@
     "sizeMb": 99.5,
     "cover": "/images/library/YJ-0080.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -94,7 +94,7 @@
     "sizeMb": 50.2,
     "cover": "/images/library/YJ-0082.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -108,7 +108,7 @@
     "sizeMb": 3.8,
     "cover": "/images/library/YJ-0083.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -122,7 +122,7 @@
     "sizeMb": 62.1,
     "cover": "/images/library/YJ-0089.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -136,7 +136,7 @@
     "sizeMb": 188.7,
     "cover": "/images/library/YJ-0016.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -150,7 +150,7 @@
     "sizeMb": 118.1,
     "cover": "/images/library/YJ-0062.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -164,7 +164,7 @@
     "sizeMb": 114.0,
     "cover": "/images/library/YJ-0071.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -178,7 +178,7 @@
     "sizeMb": 19.1,
     "cover": "/images/library/YJ-0072.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -192,7 +192,7 @@
     "sizeMb": 143.7,
     "cover": "/images/library/YJ-0075.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -206,7 +206,7 @@
     "sizeMb": 39.8,
     "cover": "/images/library/YJ-0076.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -220,7 +220,7 @@
     "sizeMb": 12.2,
     "cover": "/images/library/YJ-0079.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -234,7 +234,7 @@
     "sizeMb": 6.2,
     "cover": "/images/library/YJ-0088.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -248,7 +248,7 @@
     "sizeMb": 9.9,
     "cover": "/images/library/YJ-0092.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -290,7 +290,7 @@
     "sizeMb": 316.8,
     "cover": "/images/library/YJ-0099.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -304,7 +304,7 @@
     "sizeMb": 220.7,
     "cover": "/images/library/YJ-0100.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -318,7 +318,7 @@
     "sizeMb": 49.8,
     "cover": "/images/library/YJ-0102.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -332,7 +332,7 @@
     "sizeMb": 97.0,
     "cover": "/images/library/YJ-0103.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -346,7 +346,7 @@
     "sizeMb": 62.8,
     "cover": "/images/library/YJ-0104.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -360,7 +360,7 @@
     "sizeMb": 378.1,
     "cover": "/images/library/YJ-0106.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -374,7 +374,7 @@
     "sizeMb": 32.5,
     "cover": "/images/library/YJ-0028.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -388,7 +388,7 @@
     "sizeMb": 20.9,
     "cover": "/images/library/YJ-0020.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -402,7 +402,7 @@
     "sizeMb": 19.1,
     "cover": "/images/library/YJ-0021.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -416,7 +416,7 @@
     "sizeMb": 40.5,
     "cover": "/images/library/YJ-0006.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -430,7 +430,7 @@
     "sizeMb": 117.0,
     "cover": "/images/library/YJ-0007.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -444,7 +444,7 @@
     "sizeMb": 14.6,
     "cover": "/images/library/YJ-0033.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -458,7 +458,7 @@
     "sizeMb": 3.1,
     "cover": "/images/library/YJ-0077.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -472,7 +472,7 @@
     "sizeMb": 33.0,
     "cover": "/images/library/YJ-0008.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -486,7 +486,7 @@
     "sizeMb": 6.0,
     "cover": "/images/library/YJ-0046.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -500,7 +500,7 @@
     "sizeMb": 3.0,
     "cover": "/images/library/YJ-0051.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -514,7 +514,7 @@
     "sizeMb": 75.7,
     "cover": "/images/library/YJ-0009.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -528,7 +528,7 @@
     "sizeMb": 152.3,
     "cover": "/images/library/YJ-0010.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -542,7 +542,7 @@
     "sizeMb": 148.4,
     "cover": "/images/library/YJ-0098.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -556,7 +556,7 @@
     "sizeMb": 19.7,
     "cover": "/images/library/YJ-0011.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -570,7 +570,7 @@
     "sizeMb": 20.8,
     "cover": "/images/library/YJ-0012.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -584,7 +584,7 @@
     "sizeMb": 124.2,
     "cover": "/images/library/YJ-0013.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -598,7 +598,7 @@
     "sizeMb": 743.5,
     "cover": "/images/library/YJ-0015.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -612,7 +612,7 @@
     "sizeMb": 5.6,
     "cover": "/images/library/YJ-0019.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -626,7 +626,7 @@
     "sizeMb": 34.7,
     "cover": "/images/library/YJ-0027.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -640,7 +640,7 @@
     "sizeMb": 16.3,
     "cover": "/images/library/YJ-0029.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -654,7 +654,7 @@
     "sizeMb": 9.4,
     "cover": "/images/library/YJ-0074.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -668,7 +668,7 @@
     "sizeMb": 66.4,
     "cover": "/images/library/YJ-0031.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -682,7 +682,7 @@
     "sizeMb": 40.6,
     "cover": "/images/library/YJ-0032.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -696,7 +696,7 @@
     "sizeMb": 7.6,
     "cover": "/images/library/YJ-0035.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -710,7 +710,7 @@
     "sizeMb": 55.0,
     "cover": "/images/library/YJ-0037.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -724,7 +724,7 @@
     "sizeMb": 26.9,
     "cover": "/images/library/YJ-0038.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -738,7 +738,7 @@
     "sizeMb": 3.7,
     "cover": "/images/library/YJ-0040.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -752,7 +752,7 @@
     "sizeMb": 2.4,
     "cover": "/images/library/YJ-0041.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -766,7 +766,7 @@
     "sizeMb": 10.1,
     "cover": "/images/library/YJ-0045.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -780,7 +780,7 @@
     "sizeMb": 54.6,
     "cover": "/images/library/YJ-0087.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -794,7 +794,7 @@
     "sizeMb": 7.8,
     "cover": "/images/library/YJ-0090.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -808,7 +808,7 @@
     "sizeMb": 14.2,
     "cover": "/images/library/YJ-0048.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -822,7 +822,7 @@
     "sizeMb": 19.7,
     "cover": "/images/library/YJ-0055.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -836,7 +836,7 @@
     "sizeMb": 1.8,
     "cover": "/images/library/YJ-0058.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -850,7 +850,7 @@
     "sizeMb": 129.9,
     "cover": "/images/library/YJ-0101.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -864,7 +864,7 @@
     "sizeMb": 16.9,
     "cover": "/images/library/YJ-0066.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -878,7 +878,7 @@
     "sizeMb": 24.4,
     "cover": "/images/library/YJ-0086.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -892,7 +892,7 @@
     "sizeMb": 17.6,
     "cover": "/images/library/YJ-0095.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -920,7 +920,7 @@
     "sizeMb": 104.6,
     "cover": "/images/library/YJ-0070.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -934,7 +934,7 @@
     "sizeMb": 245.3,
     "cover": "/images/library/YJ-0119.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -948,7 +948,7 @@
     "sizeMb": 154.5,
     "cover": "/images/library/YJ-0120.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -962,7 +962,7 @@
     "sizeMb": 37.6,
     "cover": "/images/library/YJ-0078.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -976,7 +976,7 @@
     "sizeMb": 111.1,
     "cover": "/images/library/YJ-0069.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -990,7 +990,7 @@
     "sizeMb": 200.1,
     "cover": "/images/library/YJ-0121.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1004,7 +1004,7 @@
     "sizeMb": 146.3,
     "cover": "/images/library/YJ-0122.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1018,7 +1018,7 @@
     "sizeMb": 106.2,
     "cover": "/images/library/YJ-0123.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1032,7 +1032,7 @@
     "sizeMb": 220.7,
     "cover": "/images/library/YJ-0124.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1046,7 +1046,7 @@
     "sizeMb": 83.0,
     "cover": "/images/library/YJ-0110.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1060,7 +1060,7 @@
     "sizeMb": 78.6,
     "cover": "/images/library/YJ-0111.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1074,7 +1074,7 @@
     "sizeMb": 301.6,
     "cover": "/images/library/YJ-0112.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1088,7 +1088,7 @@
     "sizeMb": 386.3,
     "cover": "/images/library/YJ-0113.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1102,7 +1102,7 @@
     "sizeMb": 276.4,
     "cover": "/images/library/YJ-0114.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1116,7 +1116,7 @@
     "sizeMb": 276.8,
     "cover": "/images/library/YJ-0115.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1130,7 +1130,7 @@
     "sizeMb": 82.0,
     "cover": "/images/library/YJ-0116.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1144,7 +1144,7 @@
     "sizeMb": 343.9,
     "cover": "/images/library/YJ-0117.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1158,7 +1158,7 @@
     "sizeMb": 364.2,
     "cover": "/images/library/YJ-0118.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1172,7 +1172,7 @@
     "sizeMb": 297.1,
     "cover": "/images/library/YJ-0107.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1186,7 +1186,7 @@
     "sizeMb": 336.4,
     "cover": "/images/library/YJ-0108.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -1200,7 +1200,7 @@
     "sizeMb": 338.3,
     "cover": "/images/library/YJ-0109.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
