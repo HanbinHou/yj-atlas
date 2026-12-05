@@ -262,7 +262,7 @@
     "sizeMb": 104.3,
     "cover": "/images/library/YJ-0003.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -276,7 +276,7 @@
     "sizeMb": 42.2,
     "cover": "/images/library/YJ-0004.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
@@ -906,7 +906,7 @@
     "sizeMb": 69.2,
     "cover": "/images/library/YJ-0002.webp",
     "summary": "",
-    "downloadable": false,
+    "downloadable": true,
     "listed": true
   },
   {
