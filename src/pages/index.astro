@@ -5,6 +5,7 @@ import CaseCard from '../components/CaseCard.astro';
 import MaterialCard from '../components/MaterialCard.astro';
 import BookCard from '../components/BookCard.astro';
 import { statSync } from 'node:fs';
+import { renewalTopics, studio, studioContact } from '../data/renewal-topics';
 
 const cases = (await getCollection('cases'))
   .map(c => ({ ...c, _mtime: statSync(c.filePath).mtimeMs }))
@@ -20,24 +21,82 @@ const books = (await getCollection('books')).slice(0, 6);
 ---
 
 <BaseLayout
-  title="咏迹探所 · YJ Atlas — 建筑案例研究、材料手册与阅读书目"
-  description="咏迹探所（YJ Atlas）是面向建筑学专业学生和从业者的知识平台，提供全球建筑案例研究、建筑材料手册和经典阅读书目。"
+  title="存量空间参考 · 建筑案例、材料与书目"
+  description="从老厂房、闲置园区到老城广场，查找资产盘活与公共空间更新专题、建筑案例、材料手册和阅读书目。"
 >
-  <section class="hero">
-    <h1 class="hero-title">
-      <span class="hero-accent">咏迹探所</span>·YJ Atlas
-    </h1>
-    <p class="hero-subtitle">
-      案例 · 材料 · 书目
-    </p>
-  </section>
-
   <div class="container">
+    <section class="renewal-hero" aria-labelledby="renewal-title">
+      <p class="renewal-kicker">YJ Atlas · 存量空间参考</p>
+      <h1 id="renewal-title">你手上的场地，还能怎么用？</h1>
+      <p class="renewal-intro">从老厂房、闲置园区到老城广场，看看类似场地怎么改、为什么这么改，以及你的项目可以从哪一步开始。</p>
+      <div class="renewal-actions">
+        <a class="renewal-primary" href="#renewal-topics">看类似场地怎么改</a>
+        <a href="#atlas-library">查案例、材料与书目 ↓</a>
+      </div>
+    </section>
+
+    <section id="renewal-topics" class="home-section renewal-topics" aria-labelledby="topics-heading">
+      <div class="home-section-header"><h2 id="topics-heading">两个方向，找你的场地参考</h2></div>
+      <div class="renewal-grid">
+        {renewalTopics.map(topic => (
+          <a class="renewal-card" href={`/topics/${topic.id}/`}>
+            <div class="renewal-card-copy renewal-card-head">
+              <p class="renewal-kicker">{topic.label}</p>
+              <h3>{topic.title}</h3>
+            </div>
+            <div class="renewal-image">
+              <img src={topic.image} alt={topic.imageAlt} decoding="async" />
+              <span>方案效果图</span>
+            </div>
+            <div class="renewal-card-copy">
+              <p>{topic.description}</p>
+              <span class="renewal-link">查看专题 →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-section renewal-checklist" aria-labelledby="checklist-title">
+      <div>
+        <p class="renewal-kicker">用途还没定</p>
+        <h2 id="checklist-title">先把场地讲清楚</h2>
+        <p>先问四个问题，不必急着给场地定一个业态。</p>
+        <a href={studioContact()}>和咏迹探所聊聊我的场地 →</a>
+      </div>
+      <ul>
+        <li>现在谁已经在用？还希望谁来？</li>
+        <li>人从哪里进，在哪里停留？</li>
+        <li>场地里什么最值得留下？</li>
+        <li>如果先做一块，哪个位置最值得试？</li>
+      </ul>
+    </section>
+
+    <section class="home-section" aria-labelledby="studio-work-title">
+      <div class="home-section-header">
+        <h2 id="studio-work-title">咏迹探所参与的相关项目</h2>
+        <a href={`${studio}/architecture/`}>了解空间更新 →</a>
+      </div>
+      <div class="renewal-grid renewal-projects">
+        {renewalTopics.map(topic => (
+          <a href={`${studio}/projects/${topic.caseId}/`}>
+            <span>{topic.stage}</span><strong>{topic.caseTitle}</strong>
+            <span class="renewal-link">探所项目详情 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-section atlas-library-intro" id="atlas-library" aria-labelledby="library-heading">
+      <div class="home-section-header"><h2 id="library-heading">继续查建筑资料</h2></div>
+      <p>案例、材料手册和阅读书目，仍然可以直接搜索和浏览。</p>
+    </section>
     <section class="home-section" style="max-width: 640px; margin: 0 auto var(--space-xl);">
       <form action="/search/" method="GET" style="display: flex; gap: var(--space-sm);">
         <input
           type="text"
           name="q"
+          aria-label="搜索案例、材料或书目"
           class="search-input"
           placeholder="搜索建筑师、材料、建筑类型、书名……"
           style="margin-bottom: 0;"
@@ -77,3 +136,35 @@ const books = (await getCollection('books')).slice(0, 6);
     </section>
   </div>
 </BaseLayout>
+
+<style>
+  .renewal-hero { max-width: 63rem; padding: clamp(2.5rem, 6vw, 5.5rem) 0 clamp(2rem, 4vw, 3.5rem); }
+  .renewal-kicker { margin: 0 0 .55rem; color: #904b43; font-size: .83rem; letter-spacing: .08em; font-weight: 600; }
+  .renewal-hero h1 { margin: 0 0 1rem; font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.14; text-wrap: balance; }
+  .renewal-intro { max-width: 38rem; font-size: clamp(1rem, 2vw, 1.2rem); color: var(--color-text-secondary); }
+  .renewal-actions { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+  .renewal-primary { background: #393831; color: #fff; padding: .58rem .95rem; }
+  .renewal-primary:hover { background: #62423d; color: #fff; }
+  .renewal-topics, .atlas-library-intro { scroll-margin-top: 9rem; }
+  .renewal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.85rem, 2vw, 1.55rem); }
+  .renewal-card { display: block; border: 1px solid var(--color-border); background: var(--color-surface); }
+  .renewal-card:hover, .renewal-card:focus-visible { color: var(--color-text); border-color: #904b43; }
+  .renewal-image { position: relative; }
+  .renewal-image img { display: block; width: 100%; aspect-ratio: 1.88; object-fit: cover; }
+  .renewal-image span { position: absolute; bottom: .7rem; left: .7rem; padding: .14rem .45rem; font-size: .73rem; background: #2b2822; color: #fff; }
+  .renewal-card-copy { padding: clamp(1rem, 3vw, 1.55rem); }
+  .renewal-card-head { padding-block: 1.05rem; }
+  .renewal-card-copy h3 { font-size: clamp(1.26rem, 2.5vw, 1.7rem); margin: 0 0 .5rem; }
+  .renewal-card-copy p:not(.renewal-kicker), .atlas-library-intro p { color: var(--color-text-secondary); }
+  .renewal-link { color: #87443d; font-size: .9rem; }
+  .renewal-checklist { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 4vw, 2.5rem); padding: clamp(1rem, 4vw, 2rem); background: #f1ede6; }
+  .renewal-checklist ul { margin: 0; padding-inline-start: 1.15rem; }
+  .renewal-checklist li + li { margin-top: .4rem; }
+  .renewal-projects > a { display: flex; flex-direction: column; gap: .24rem; border: 1px solid var(--color-border); padding: .85rem 1rem; }
+  .renewal-projects > a > span:first-child { color: var(--color-text-secondary); font-size: .82rem; }
+  .atlas-library-intro { margin-bottom: 1rem; }
+  @media (max-width: 650px) {
+    .renewal-grid, .renewal-checklist { grid-template-columns: 1fr; }
+    .renewal-hero { padding-top: 2.5rem; }
+  }
+</style>

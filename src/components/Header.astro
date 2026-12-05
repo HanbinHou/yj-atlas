@@ -4,8 +4,9 @@ const currentPath = Astro.url.pathname;
 
 <header class="site-header">
   <div class="header-inner">
-    <a href="/" class="site-title">YJ Atlas</a>
-    <nav class="site-nav">
+    <a href="/" class="site-title"><img src="/brand-yj-seal.png" width="29" height="29" alt="" />YJ Atlas</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/#renewal-topics" class={currentPath.startsWith('/topics/') ? 'active' : ''}>找参考</a>
       <a href="/cases/" class={currentPath.startsWith('/cases') ? 'active' : ''}>案例</a>
       <a href="/materials/" class={currentPath.startsWith('/materials') ? 'active' : ''}>材料</a>
       <a href="/books/" class={currentPath.startsWith('/books') ? 'active' : ''}>书目</a>
@@ -15,3 +16,9 @@ const currentPath = Astro.url.pathname;
     </nav>
   </div>
 </header>
+
+<style>
+  .site-title { display: inline-flex; align-items: center; gap: .42rem; white-space: nowrap; }
+  .site-title img { flex: none; width: 29px; height: 29px; }
+  @media (max-width: 700px) { .header-inner { flex-wrap: wrap; gap: .45rem; } .site-nav { flex-wrap: wrap; gap: .25rem .8rem; } }
+</style>
