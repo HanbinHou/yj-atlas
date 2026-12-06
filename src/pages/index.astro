@@ -18,17 +18,18 @@ const cases = (await getCollection('cases'))
   .slice(0, 9);
 const materials = (await getCollection('materials')).slice(0, 6);
 const books = (await getCollection('books')).slice(0, 6);
+const homeDescription = 'YJ Atlas 是咏迹探所维护的存量空间更新案例库，面向业主和公共项目团队，提供资产盘活与公共空间更新案例、建筑材料手册和阅读书目。';
 ---
 
 <BaseLayout
   title="存量空间参考 · 建筑案例、材料与书目"
-  description="从老厂房、闲置园区到老城广场，查找资产盘活与公共空间更新专题、建筑案例、材料手册和阅读书目。"
+  description={homeDescription}
 >
   <div class="container">
     <section class="renewal-hero" aria-labelledby="renewal-title">
       <p class="renewal-kicker">YJ Atlas · 存量空间参考</p>
       <h1 id="renewal-title">你手上的场地，还能怎么用？</h1>
-      <p class="renewal-intro">从老厂房、闲置园区到老城广场，看看类似场地怎么改、为什么这么改，以及你的项目可以从哪一步开始。</p>
+      <p class="renewal-intro">{homeDescription}</p>
       <div class="renewal-actions">
         <a class="renewal-primary" href="#renewal-topics">看类似场地怎么改</a>
         <a href="#atlas-library">查案例、材料与书目 ↓</a>
