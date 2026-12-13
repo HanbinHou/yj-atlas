@@ -6,7 +6,7 @@ import { studioContact } from '../data/renewal-topics';
 const { study } = Astro.props;
 ---
 
-<BaseLayout title={study.name} description={study.intro}>
+<BaseLayout title={study.name} description={study.intro} image={study.hero.body}>
   <article class="container study" style={`--study-accent: ${study.accent}`}>
     <a class="study-back" href="/cases/#illustrated-cases">← 返回案例库</a>
     <header class="study-heading">

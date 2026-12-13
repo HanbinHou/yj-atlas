@@ -1,5 +1,7 @@
 # 咏迹 Atlas · YJ Atlas
 
+两站当前发布范围、复测和下一阶段见 [工作计划和验收标准](docs/YJ-Plan.md)。
+
 咏迹 Atlas 是咏迹探所维护的建筑案例、材料与书目资料库。这个仓库对应 [yjatlas.com](https://yjatlas.com/)。咏迹探所工作室官网 [yongji.yjatlas.com](https://yongji.yjatlas.com/) 使用独立仓库和独立部署。
 
 ## 第一次接手，从这里开始
@@ -13,7 +15,11 @@
 | 保存文字、代码及改动历史 | GitHub 私有仓库 `HanbinHou/yj-atlas`，主分支为 `master` |
 | 把新版本发布给访客 | Cloudflare Pages 项目 `yj-atlas`，用 Wrangler 上传构建结果 |
 
-当前 Windows 项目目录是 `D:\claude_code\aw-arch`。站点用 Astro 生成网页，用 Pagefind 生成站内搜索索引。只编辑文档或图片时，也可以直接修改本地文件。
+当前 Windows 项目目录是 `D:\claude_code\aw-arch`。站点用 Astro 生成网页，站内搜索和问一问都从 `src/data/catalog.ts` 构建，Pagefind 另生成静态索引。旧封面由 Sharp 从本地原图生成 WebP，缺少原图会使构建失败。只编辑文档或图片时，也可以直接修改本地文件。
+
+## 验收记录
+
+2026-12-13 核对孟加拉国民大会堂的 05.jpg、06.jpg，原目录和发布副本均无文件，线上返回 HTML。已撤掉两个无效引用。保留 02、03、04、07、08 顺序，找到原文件并核实来源后再恢复缺图。两站共用复测脚本见 `scripts/check_yj_phases.cjs`。
 
 ## 本地预览和维护
 

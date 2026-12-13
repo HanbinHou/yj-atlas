@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { renewalTopics, studio, studioContact } from '../../data/renewal-topics';
+import { renewalTopics, studioContact } from '../../data/renewal-topics';
 import studies from '../../data/illustrated-cases.json';
 
 export function getStaticPaths() {
@@ -9,7 +9,7 @@ export function getStaticPaths() {
 
 const { topic } = Astro.props;
 const alternate = renewalTopics.find(item => item.id !== topic.id)!;
-const study = studies.find(item => item.topic === topic.id);
+const related = studies.filter(item => item.topic === topic.id);
 ---
 
 <BaseLayout title={topic.title} description={topic.description}>
@@ -28,28 +28,29 @@ const study = studies.find(item => item.topic === topic.id);
       </ol>
     </section>
 
-    <section class="renewal-example" aria-labelledby="example-heading">
-      <p class="renewal-kicker">实践参考 · {topic.stage}</p>
-      <h2 id="example-heading">{topic.caseTitle}</h2>
-      <figure>
-        <img src={topic.image} alt={topic.imageAlt} loading="lazy" decoding="async" />
-        <figcaption>方案效果图{topic.credit && ` · ${topic.credit}`}</figcaption>
-      </figure>
-      <p>{topic.caseNote}</p>
-      <a href={`${studio}/projects/${topic.caseId}/`}>在咏迹探所查看项目详情 →</a>
+    <section class="renewal-example">
+      <h2>{topic.id === 'asset-reuse' ? '如果只能先改一栋' : '有人路过，却没人停留？'}</h2>
+      <p>{topic.id === 'asset-reuse'
+        ? '把候选建筑并排列出来，逐项对比独立入口、日常客流、必要修缮和首期投入。临街且有稳定客流的，可先研究日常配套。大空间若主要靠活动吸引人，要先明确谁来运营、平日怎么用。'
+        : '工作日与周末各走一次，画出穿行路线，再标出等人、休息的位置。优先比较补一段步道、增加遮阴座椅两种做法，并和管理方确认后续维护。'}</p>
     </section>
 
-    {study && <section class="renewal-example" aria-labelledby="atlas-case-heading">
+    {related.map(study => <section class="renewal-example">
       <p class="renewal-kicker">外部参考 · Atlas 案例库</p>
-      <h2 id="atlas-case-heading">{study.name}</h2>
+      <h2><a href={study.path}>{study.name} →</a></h2>
+      <figure>
+        <a href={study.path}><img src={study.hero.body} alt={study.hero.title} width={study.hero.width} height={study.hero.height} loading="lazy" decoding="async" /></a>
+        <figcaption>{study.hero.title} · {study.hero.credit} · <a href={study.hero.source} target="_blank" rel="noopener noreferrer">图源 ↗</a></figcaption>
+      </figure>
       <p>{study.heading}</p>
+      <p>{topic.id === 'asset-reuse' ? '可借鉴分期开放和公共路径组织。原址有自己的历史与区位条件，具体业态要重新判断。' : '可借鉴狭长场地的入口与停留点组织。滨水项目还需单独核实岸线条件和管理要求。'}</p>
       <a href={study.path}>查看实景、图纸与缩略图集 →</a>
-    </section>}
+    </section>)}
 
     <section class="renewal-contact" aria-labelledby="next-step-heading">
       <h2 id="next-step-heading">把这个问题带到你的场地</h2>
       <p>告诉我们场地在哪、现在怎么用、最想判断什么。用途或预算还没定，也可以先沟通。</p>
-      <a class="renewal-button" href={studioContact(topic)}>{topic.cta} →</a>
+      <a class="renewal-button" href={studioContact({id: topic.id})}>{topic.cta} →</a>
     </section>
 
     <p class="renewal-alternate"><a href={`/topics/${alternate.id}/`}>另一个方向 · {alternate.label} →</a></p>
@@ -67,7 +68,7 @@ const study = studies.find(item => item.topic === topic.id);
   .renewal-checks h3 { font-size: 1.05rem; }
   .renewal-example { margin-top: 2rem; }
   .renewal-example figure { margin: 1rem 0; }
-  .renewal-example img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .renewal-example img { width: 100%; height:auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
   .renewal-example figcaption { color: var(--color-text-secondary); font-size: .82rem; padding-top: .5rem; }
   .renewal-contact { background: #f1ede6; margin-top: 3rem; padding: clamp(1.25rem, 4vw, 2.65rem); }
   .renewal-button { display: inline-block; padding: .65rem .9rem; color: #fff; background: #393831; }

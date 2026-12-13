@@ -1,0 +1,33 @@
+---
+import studies from '../data/illustrated-cases.json';
+---
+
+    <section id="illustrated-cases" class="featured-studies" aria-labelledby="featured-studies-title">
+      <h2 id="featured-studies-title">外部案例 · 看实景与图纸</h2>
+      <div class="featured-grid">
+        {studies.map(study => (
+          <a class="featured-card" href={study.path}>
+            <img loading="lazy" src={study.hero.body} alt={study.hero.title} width={study.hero.width} height={study.hero.height} decoding="async" />
+            <div>
+              <p>{study.track} · Atlas 外部案例</p>
+              <h3>{study.name}</h3>
+              <span>{study.heading} →</span>
+              <p class="credit">图源 · {study.hero.credit}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+<style>
+  .featured-studies { margin-bottom: var(--space-xl); scroll-margin-top: 5rem; }
+  .featured-studies h2 { margin-bottom: .8rem; font-size: 1.45rem; }
+  .featured-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-md); }
+  .featured-card { color: inherit; display: block; border: 1px solid var(--color-border); }
+  .featured-card img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+  .featured-card div { padding: .85rem 1rem 1.15rem; }
+  .featured-card p { margin: 0; font-size: .8rem; color: var(--color-text-secondary); }
+  .featured-card h3 { margin: .2rem 0; font-size: 1.35rem; }
+  @media (max-width: 600px) { .featured-grid { grid-template-columns: 1fr; } }
+  .featured-card .credit { margin-top:.75rem; font-size:.75rem; }
+</style>

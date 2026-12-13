@@ -1,12 +1,14 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { coverInfo } from '../data/card-cover';
 const { case: c } = Astro.props;
+const cover = c.data.images[0] ? await coverInfo(c.data.images[0]) : null;
 ---
 
 <article class="card">
   <a href={`/cases/${c.id}/`}>
-    {c.data.images.length > 0 ? (
-      <img class="card-image" src={c.data.images[0]} alt={c.data.title} loading="lazy" />
+    {cover ? (
+      <img class="card-image" src={cover.src} srcset={cover.srcset} width={cover.width} height={cover.height}
+        sizes="(max-width: 640px) 94vw, (max-width: 960px) 46vw, 380px" decoding="async" alt={c.data.title} loading="lazy" />
     ) : (
       <div class="card-image-placeholder">{c.data.title[0]}</div>
     )}

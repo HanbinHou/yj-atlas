@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import CaseCard from '../../components/CaseCard.astro';
 import FilterPanel from '../../components/FilterPanel.astro';
 import { statSync } from 'node:fs';
-import studies from '../../data/illustrated-cases.json';
+import FeaturedStudies from '../../components/FeaturedStudies.astro';
 
 const allCases = (await getCollection('cases'))
   .map(c => ({ ...c, _mtime: statSync(c.filePath).mtimeMs }))
@@ -30,28 +30,19 @@ const yearMax = Math.max(...yearsList);
 ---
 
 <BaseLayout
-  title="案例"
+  title="案例库 · 资产盘活与公共空间"
   description="建筑案例研究库 — 按建筑师、材料、类型、地点筛选"
 >
   <div class="container" style="padding-top: var(--space-xl);">
     <h1 style="margin-bottom: var(--space-lg);">案例库</h1>
 
-    <section id="illustrated-cases" class="featured-studies" aria-labelledby="featured-studies-title">
-      <h2 id="featured-studies-title">存量空间 · 图文案例</h2>
-      <div class="featured-grid">
-        {studies.map(study => (
-          <a class="featured-card" href={study.path}>
-            <img src={study.hero.body} alt={study.hero.title} width={study.hero.width} height={study.hero.height} decoding="async" />
-            <div>
-              <p>{study.track} · Atlas 外部案例</p>
-              <h3>{study.name}</h3>
-              <span>{study.heading} →</span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-
+    <nav class="owner-questions" aria-label="按场地问题找参考">
+      <a href="/topics/asset-reuse/">厂房怎么分期改？ →</a>
+      <a href="/topics/public-space/">小公园如何留住人？ →</a>
+    </nav>
+    <FeaturedStudies />
+    <h2>更多建筑案例</h2>
+    <p>以下筛选仅用于建筑档案，可按建筑师、地点、材料等条件查找。</p>
     <FilterPanel
       contentType="cases"
       allArchitects={architects}
@@ -83,13 +74,6 @@ const yearMax = Math.max(...yearsList);
 </BaseLayout>
 
 <style>
-  .featured-studies { margin-bottom: var(--space-xl); scroll-margin-top: 5rem; }
-  .featured-studies h2 { margin-bottom: .8rem; font-size: 1.45rem; }
-  .featured-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-md); }
-  .featured-card { color: inherit; display: block; border: 1px solid var(--color-border); }
-  .featured-card img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
-  .featured-card div { padding: .85rem 1rem 1.15rem; }
-  .featured-card p { margin: 0; font-size: .8rem; color: var(--color-text-secondary); }
-  .featured-card h3 { margin: .2rem 0; font-size: 1.35rem; }
-  @media (max-width: 600px) { .featured-grid { grid-template-columns: 1fr; } }
+  .owner-questions { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; margin-bottom:2rem; }
+  .owner-questions a { color:#76443b; text-decoration:underline; text-underline-offset:.3em; }
 </style>

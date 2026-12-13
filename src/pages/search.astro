@@ -1,61 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-import studies from '../data/illustrated-cases.json';
+import { catalog } from '../data/catalog';
 
-// Get all content for client-side search index
-const allCases = await getCollection('cases');
-const allMaterials = await getCollection('materials');
-const allBooks = await getCollection('books');
-
-interface SearchItem {
-  type: 'case' | 'material' | 'book';
-  typeLabel: string;
-  slug: string;
-  title: string;
-  subtitle: string;
-  tags: string[];
-  url: string;
-}
-
-const items: SearchItem[] = [
-  ...studies.map(study => ({
-    type: 'case' as const,
-    typeLabel: '案例',
-    slug: study.slug,
-    title: study.name,
-    subtitle: `外部参考 · ${study.track} · ${study.facts[0][1]}`,
-    tags: [study.track, study.en, study.heading, ...study.facts.map(([, value]) => value)],
-    url: study.path,
-  })),
-  ...allCases.map(c => ({
-    type: 'case' as const,
-    typeLabel: '案例',
-    slug: c.id,
-    title: c.data.title,
-    subtitle: `${c.data.architect} · ${c.data.year} · ${c.data.location}`,
-    tags: [c.data.type, c.data.architect, c.data.location, ...c.data.materials, ...c.data.materialIds, ...c.data.tags],
-    url: `/cases/${c.id}/`,
-  })),
-  ...allMaterials.map(m => ({
-    type: 'material' as const,
-    typeLabel: '材料',
-    slug: m.id,
-    title: m.data.title,
-    subtitle: m.data.category,
-    tags: [m.data.category, m.data.canonicalId || '', ...m.data.aliases, ...m.data.scenarios, ...m.data.tags].filter(Boolean),
-    url: `/materials/${m.id}/`,
-  })),
-  ...allBooks.map(b => ({
-    type: 'book' as const,
-    typeLabel: '书目',
-    slug: b.id,
-    title: b.data.title,
-    subtitle: `${b.data.author}${b.data.year ? ` · ${b.data.year}` : ''}`,
-    tags: [b.data.category, b.data.readingPath, ...b.data.tags],
-    url: `/books/${b.id}/`,
-  })),
-];
+const items = (await catalog()).map(({ body, extra, tags, description, ...item }) => ({
+  ...item, tags: [...tags, ...extra, description].filter(Boolean),
+}));
 ---
 
 <BaseLayout
@@ -67,28 +16,29 @@ const items: SearchItem[] = [
 
     <div class="search-wrapper">
       <input
-        type="text"
+        type="search" aria-label="搜索专题、案例、材料与书目"
         id="search-input"
         class="search-input"
-        placeholder="搜索建筑师、材料、建筑类型、书名……"
+        placeholder="旧厂房、小公园、材料、书名……"
         autofocus
       />
 
       <div class="tag-list" style="margin-bottom: var(--space-lg);" id="type-filters">
-        <span class="tag tag-filter active" data-type="" style="cursor:pointer;" role="button" tabindex="0">全部</span>
-        <span class="tag tag-filter" data-type="case" style="cursor:pointer;" role="button" tabindex="0">案例</span>
-        <span class="tag tag-filter" data-type="material" style="cursor:pointer;" role="button" tabindex="0">材料</span>
-        <span class="tag tag-filter" data-type="book" style="cursor:pointer;" role="button" tabindex="0">书目</span>
+        {['全部','专题','案例','材料','书目'].map((label, i) => (
+          <button type="button" class:list={['tag tag-filter', { active: !i }]}
+            data-type={['','topic','case','material','book'][i]} aria-pressed={i === 0}>{label}</button>
+        ))}
       </div>
 
-      <p class="result-count" id="result-count"></p>
+      <p class="result-count" id="result-count" role="status"></p>
 
       <div id="search-results" style="display: flex; flex-direction: column; gap: var(--space-md);">
         <!-- Results rendered by JS -->
       </div>
 
       <div id="search-empty" class="empty-state" hidden>
-        <p>没有找到匹配的结果</p>
+        <p>没有找到匹配的结果，试试换个关键词或从专题开始。</p>
+        <a href="/topics/asset-reuse/">资产盘活 →</a>　<a href="/topics/public-space/">公共空间 →</a>
       </div>
     </div>
   </div>
@@ -96,7 +46,8 @@ const items: SearchItem[] = [
 
 <script>
   // All search data embedded in page
-  const searchData = JSON.parse(document.getElementById('search-data')?.textContent || '[]');
+  type SearchResult = { slug: string; topic?: string; type: string; typeLabel: string; title: string; subtitle: string; url: string; tags: string[] };
+  const searchData: SearchResult[] = JSON.parse(document.getElementById('search-data')?.textContent || '[]');
 
   const input = document.getElementById('search-input') as HTMLInputElement;
   const resultsDiv = document.getElementById('search-results')!;
@@ -108,7 +59,10 @@ const items: SearchItem[] = [
 
   typeFilters.forEach(tag => {
     tag.addEventListener('click', () => {
-      typeFilters.forEach(t => t.classList.remove('active'));
+      typeFilters.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-pressed', String(t === tag));
+      });
       tag.classList.add('active');
       activeType = tag.dataset.type || '';
       doSearch();
@@ -116,27 +70,35 @@ const items: SearchItem[] = [
   });
 
   function doSearch() {
-    const query = input.value.trim().toLowerCase();
-    const results = searchData.filter((item: any) => {
+    const normalize = (s: string) => String(s).toLowerCase().replace(/[\s·•]+/g, '');
+    const query = normalize(input.value);
+    const matches = searchData.filter((item) => {
       if (activeType && item.type !== activeType) return false;
       if (!query) return true;
-      return (
-        item.title.toLowerCase().includes(query) ||
-        item.subtitle.toLowerCase().includes(query) ||
-        item.tags.some((t: string) => t.toLowerCase().includes(query))
-      );
+      const fields = [item.title, item.subtitle, ...item.tags].map(normalize);
+      if (fields.some(field => field.includes(query))) return true;
+      return item.type === 'topic' && item.tags.some((word: string) =>
+        word.length >= 2 && query.includes(normalize(word)));
     });
 
+    const topics = matches.filter(item => item.type === 'topic');
+    // The study may share one condition without being the same building type.
+    const related = query && !activeType ? searchData.filter(item =>
+      item.type === 'case' && !matches.includes(item) &&
+      topics.some(topic => topic.slug === item.topic)
+    ).map(item => ({ ...item, typeLabel: '相近条件参考' })) : [];
+    const results = [...matches, ...related];
+
     resultCount.textContent = query
-      ? `找到 ${results.length} 条结果`
-      : `共 ${searchData.length} 条内容`;
+      ? `找到 ${matches.length} 条结果${related.length ? `，另有 ${related.length} 条相近条件参考` : ''}`
+      : `共 ${results.length} 条内容`;
 
     if (results.length === 0) {
       resultsDiv.innerHTML = '';
       emptyDiv.hidden = false;
     } else {
       emptyDiv.hidden = true;
-      resultsDiv.replaceChildren(...results.map((item: any) => {
+      resultsDiv.replaceChildren(...results.map((item) => {
         const link = document.createElement('a');
         link.href = item.url;
         link.style.cssText = 'display:block;padding:var(--space-md);background:var(--color-surface);border:1px solid var(--color-border)';

@@ -664,3 +664,11 @@ img {
     white-space: normal;
   }
 }
+
+/* Keep long architect names within the available width on phones. */
+.filter-group, .filter-group select, .filter-group input { min-width:0; max-width:100%; }
+#type-filters button { cursor:pointer; font:inherit; min-height: 2.5rem; }
+#type-filters button.active { color:white; background:#493e36; }
+#type-filters button:focus-visible, .renewal-primary:focus-visible { outline:2px solid #904b43; outline-offset:3px; }
+#search-results a { overflow-wrap:anywhere; }
+.card-image { height:auto; }
