@@ -1,12 +1,13 @@
 // node --test scripts/test_atlas_owner_api.mjs  (Node 22.12+, no network or credentials)
 import test, { after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { testDB } from './atlas_test_db.mjs';
 import { onRequestPost } from '../functions/api/agent.js';
 import published from '../src/data/illustrated-cases.json' with { type: 'json' };
 
 const originalFetch = globalThis.fetch;
 const calls = [];
-let reply;
+let reply, DB, serial;
 globalThis.fetch = async (url, options) => {
   calls.push({ url, options, ...JSON.parse(options.body) });
   if (reply instanceof Error) throw reply;
@@ -15,6 +16,8 @@ globalThis.fetch = async (url, options) => {
 };
 beforeEach(() => {
   calls.length = 0;
+  DB = testDB(true);
+  serial = 0;
   reply = '先看上生·新所的一期范围。[C]';
 });
 after(() => { globalThis.fetch = originalFetch; });
@@ -31,10 +34,10 @@ function lastLibrary() {
 async function send(data = {}, env = {}, headers = {}) {
   const request = new Request('https://yjatlas.com/api/agent', {
     method: 'POST',
-    headers: { Origin: 'https://yjatlas.com', 'x-agent-client': 'yj-atlas-web', ...headers },
+    headers: { 'CF-Connecting-IP': '192.0.2.'+(++serial), Origin: 'https://yjatlas.com', 'x-agent-client': 'yj-atlas-web', ...headers },
     body: JSON.stringify({ ...defaults, ...data }),
   });
-  const result = await onRequestPost({ request, env: { DEEPSEEK_API_KEY: 'mock', ...env } });
+  const result = await onRequestPost({ request, env: { DB, DEEPSEEK_API_KEY: 'mock', ...env } });
   return { status: result.status, ...await result.json() };
 }
 

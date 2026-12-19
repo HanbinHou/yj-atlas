@@ -63,6 +63,10 @@ main{flex:1;min-height:0;position:relative}
 #ask{font-size:16px;line-height:1.55;outline:0;border:0;resize:none;border-radius:0;padding:0 3px;min-height:31px;max-height:116px}
 .compose>.between{margin-top:9px}.chipBtn{font-size:13px;min-height:33px;border:1px solid #e4e5de;border-radius:8px;padding:5px 10px;gap:6px;color:#4a4f48}
 .chipBtn.enabled{color:var(--accent);background:var(--tint)}.sendBtn{background:#aa3b27;width:36px;height:36px;border-radius:11px}
+[data-ai-quota]{display:block;color:#596057;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+[data-ai-quota] a{color:var(--red,#a53b28);text-decoration:underline;text-underline-offset:3px;display:inline-block;margin-left:10px}
+.searchMain [data-ai-quota]{margin:9px 0 0 2px}
+.searchMain [data-ai-quota]+.starterRow{margin-top:9px}
 #notice{text-align:center;font-size:12px;margin-top:9px;color:#84877d}
 .logged #workspace{grid-template-columns:minmax(0,1.68fr) minmax(398px,1fr);gap:20px;padding:22px clamp(14px,3.5vw,56px) 24px}
 .logged #desk,.logged #side{background:#fff;border:1px solid #e3e5de;border-radius:20px;overflow:hidden}

@@ -3,6 +3,9 @@
 // 本地开发放在 .dev.vars 里
 import illustratedCases from '../../src/data/illustrated-cases.json' with { type: 'json' };
 
+import { reserveTurn, readQuota } from '../_lib/ai-quota.js';
+import { json, sha256hex } from '../_lib/auth.js';
+
 const TYPE_LABEL = {
   topic: '专题',
   case: '案例',
@@ -31,11 +34,7 @@ const OFF_TOPIC_PATTERNS = [
 const CODE_OUTPUT_PATTERN =
   /(```|(^|\n)\s*(def|class|function|import|from|const|let|var|public|private|#include|SELECT|INSERT|UPDATE|DELETE)\b|print\(|console\.log|curl\s|npm\s|pip\s|<\?php)/im;
 
-const RATE_LIMITS = {
-  perMinute: 20,
-  perDay: 200,
-  globalPerDay: 1000,
-};
+const BURST_PER_MINUTE = 20;
 
 const STOPWORDS = new Set([
   '的', '了', '有', '和', '与', '在', '是', '我', '想', '找', '推荐', '哪些',
@@ -49,10 +48,6 @@ const STOPWORDS = new Set([
 ]);
 
 let cachedIndex = null;
-
-function json(body, status = 200) {
-  return Response.json(body, { status });
-}
 
 async function loadIndex(context, requestUrl) {
   if (cachedIndex) return cachedIndex;
@@ -466,8 +461,20 @@ async function bumpCacheCounter(key, ttlSeconds) {
   }
 }
 
-export async function onRequestPost(context) {
+export async function onRequestGet(context) {
   const { request, env } = context;
+  if (!isAllowedOrigin(request.headers.get('Origin')) ||
+      request.headers.get('x-agent-client') !== 'yj-atlas-web') return json({ok:false}, 403);
+  if (!env.DEEPSEEK_API_KEY) return json({ok:false}, 503);
+  try {
+    return json({ok:true, quota:await readQuota(context)});
+  } catch {
+    return json({ok:false, code:'quota_unavailable'}, 503);
+  }
+}
+
+export async function onRequestPost(context) {
+  const { request } = context;
 
   if (!isAllowedOrigin(request.headers.get('Origin'))) {
     return json({ ok: false, error: 'Forbidden' }, 403);
@@ -479,23 +486,14 @@ export async function onRequestPost(context) {
   }
 
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const now = Date.now();
-  const minute = Math.floor(now / 60000);
-  const day = new Date(now).toISOString().slice(0, 10);
-
-  const minuteCount = await bumpCacheCounter(`ip:${ip}:m:${minute}`, 120);
-  if (minuteCount > RATE_LIMITS.perMinute) {
-    return json({ ok: false, error: '请求太频繁，请稍后再试' }, 429);
+  const minute = Math.floor(Date.now() / 60000);
+  // Cheap burst filter only. Durable budgets are enforced exclusively in reserveTurn.
+  const key = await sha256hex('atlas:minute:' + minute + ':' + ip);
+  if (await bumpCacheCounter(key, 120) > BURST_PER_MINUTE) {
+    return json({ ok: false, code: 'rate_limit', error: '请求太频繁，请稍后再试' }, 429, { 'Retry-After': '60' });
   }
-
-  const dayCount = await bumpCacheCounter(`ip:${ip}:d:${day}`, 86400);
-  if (dayCount > RATE_LIMITS.perDay) {
-    return json({ ok: false, error: '今日请求次数已达上限，请明天再来' }, 429);
-  }
-
-  const globalCount = await bumpCacheCounter(`global:d:${day}`, 86400);
-  if (globalCount > RATE_LIMITS.globalPerDay) {
-    return json({ ok: false, error: '助手今日请求量已达上限，请明天再来' }, 429);
+  if (Number(request.headers.get('content-length')) > 32768) {
+    return json({ ok: false, error: '请求过大，请精简问题。' }, 413);
   }
 
   let data;
@@ -535,7 +533,7 @@ export async function onRequestPost(context) {
     if (prepared.error) return json({ ok: false, error: prepared.error }, 400);
     if (prepared.refusal) return json({ ok: true, answer: WORKSPACE_REFUSAL, sources: [] });
     if (!prepared.allowed.size) return json({ ok: true, answer: NO_EVIDENCE, sources: [] });
-    return askModel(env, prepared.messages, prepared);
+    return askModel(context, prepared.messages, prepared, data.workspace.mode);
   }
 
   const lastUserMessage = [...history].reverse().find((m) => m.role === 'user');
@@ -580,14 +578,46 @@ ${buildContext(docs)}`;
     ...history,
     { role: 'user', content: userContent },
   ];
-  return askModel(env, messages, { docs });
+  return askModel(context, messages, { docs }, 'guide');
 }
 
-async function askModel(env, messages, { docs, ...workspace }) {
+async function askModel(context, messages, source, mode) {
+  const { env } = context;
   if (!env.DEEPSEEK_API_KEY) {
     return json({ ok: false, error: '助手尚未配置' }, 500);
   }
 
+  let turn;
+  try {
+    turn = await reserveTurn(context, mode);
+  } catch {
+    console.error('AI quota unavailable');
+    return json({ ok: false, code: 'quota_unavailable', error: '暂时无法核对 AI 额度，请稍后再试。' }, 503);
+  }
+  if (turn.code) {
+    const retry = Math.max(1, Math.ceil((Date.parse(turn.quota.resetAt) - Date.now()) / 1000));
+    return json({ ok: false, ...turn }, 429, { 'Retry-After': String(retry) });
+  }
+  const metrics = {};
+  let response;
+  try {
+    response = await requestModel(env, messages, source, metrics);
+  } catch {
+    response = json({ ok: false, error: '助手暂时不可用，请稍后再试' }, 502);
+  }
+  const body = await response.json();
+  const filtered = [NO_EVIDENCE, SCOPE_REFUSAL, WORKSPACE_REFUSAL].includes(body.answer);
+  const state = !body.ok ? 'failed' : filtered ? 'filtered' : 'ok';
+  try {
+    await turn.settle(state, metrics.usage);
+  } catch {
+    // A pending reservation still counts. Never issue another upstream call on settlement errors.
+    console.error('AI quota settlement failed');
+  }
+  return json({ ...body, quota: turn.quota }, response.status);
+}
+
+async function requestModel(env, messages, { docs, ...workspace }, metrics) {
   let apiResponse;
   try {
     apiResponse = await fetch('https://api.deepseek.com/v1/chat/completions', {
@@ -618,6 +648,7 @@ async function askModel(env, messages, { docs, ...workspace }) {
   let result;
   try {
     result = await apiResponse.json();
+    metrics.usage = result?.usage;
   } catch {
     return json({ ok: false, error: '助手返回异常，请稍后再试' }, 502);
   }

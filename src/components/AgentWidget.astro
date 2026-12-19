@@ -48,6 +48,7 @@
         aria-label="输入问题"></textarea>
       <button id="agent-send" type="submit">发送</button>
     </form>
+    <div id="agent-quota" class="agent-note"></div>
     <p class="agent-note">回答基于站内内容，仅供参考</p>
   </section>
 </div>
@@ -341,6 +342,8 @@
     cursor: default;
   }
 
+  #agent-quota { color: var(--color-text-secondary); font-size: .75rem; line-height: 1.6; }
+  #agent-quota :global(a) { display: inline-block; margin-left: .6rem; text-decoration: underline; text-underline-offset: 3px; }
   .agent-note {
     margin: 0;
     padding: 0 14px 10px;
@@ -371,6 +374,7 @@
 </style>
 
 <script>
+  import { createQuota } from '../scripts/atlas/quota.js';
   const widget = document.getElementById('agent-widget');
   const toggle = document.getElementById('agent-toggle');
   const toggleLabel = document.getElementById('agent-toggle-label');
@@ -385,12 +389,33 @@
   if (widget && toggle && panel && form && input && sendButton && messages) {
     let history = [];
     let busy = false;
+    let quota, opening = 0;
+    const note = document.getElementById('agent-quota');
+    function renderQuota() {
+      note.innerHTML = quota.html();
+      sendButton.disabled = busy || quota.blocked();
+      if (suggestions) suggestions.style.display = quota.blocked() ? 'none' : '';
+    }
+    async function loadQuota() {
+      const ticket = ++opening;
+      let user = null;
+      try {
+        const response = await fetch('/api/auth/me', {cache: 'no-store', signal: AbortSignal.timeout(6000)});
+        if (response.ok) user = (await response.json()).user;
+      } catch {}
+      if (ticket !== opening) return;
+      quota?.dispose();
+      quota = createQuota(user, renderQuota);
+      renderQuota();
+    }
 
     function scrollToBottom() {
       messages.scrollTop = messages.scrollHeight;
     }
 
     function openPanel() {
+      sendButton.disabled = true;
+      if (!busy) loadQuota();
       panel.classList.add('is-open');
       panel.setAttribute('aria-hidden', 'false');
       toggle.setAttribute('aria-expanded', 'true');
@@ -507,7 +532,10 @@
 
     async function ask(question) {
       const text = question.trim();
-      if (!text || busy) return;
+      if (!text || busy || sendButton.disabled || !quota || quota.blocked()) return;
+      const draft = input.value;
+      input.value = '';
+      input.style.height = 'auto';
 
       busy = true;
       sendButton.disabled = true;
@@ -515,6 +543,7 @@
       if (suggestions) suggestions.remove();
 
       addMessage('user', text);
+      const pending = messages.lastElementChild;
       const loading = addLoading();
 
       try {
@@ -529,6 +558,12 @@
         const data = await response.json();
         loading.remove();
 
+        quota.receive(data, response);
+        if (response.status === 429) {
+          pending.remove();
+          input.value = draft || text;
+          return;
+        }
         if (!response.ok || !data.ok) {
           throw new Error(data.error || '助手暂时不可用，请稍后再试');
         }
@@ -540,10 +575,12 @@
         history = history.slice(-6);
       } catch (error) {
         loading.remove();
+        input.value = draft || text;
         addMessage('bot', error.message || '发送失败，请稍后再试。');
       } finally {
         busy = false;
-        sendButton.disabled = false;
+        renderQuota();
+        scrollToBottom();
         input.disabled = false;
         input.focus();
       }
@@ -564,10 +601,7 @@
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const question = input.value;
-      input.value = '';
-      input.style.height = 'auto';
-      ask(question);
+      ask(input.value);
     });
 
     suggestions?.addEventListener('click', (event) => {

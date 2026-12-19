@@ -10,7 +10,17 @@
 
 「我的场地」在 `/site/`，复用现有会员系统。工作台使用浏览器本地存储，不写入会员数据库。现场照片只在本机 IndexedDB 存储，切换设备或清理浏览数据会影响记录。提问时，`/api/agent` 使用已发布案例的图注与正文、用户问题、最近六条对话、场地信息及参考编号。密钥只在服务端配置。普通站内问答继续使用原有搜索索引。场地讨论单可编辑和打印，正式初评需另行联系咏迹探所。
 
-本地回归可运行 `node --test scripts/test_atlas_owner_api.mjs`。Pages Functions 新增了对 `src/data/illustrated-cases.json` 的依赖，若从独立目录发布，务必在同一目录保留对应版本的 `functions/` 与 `src/data/illustrated-cases.json`。发布根目录只指定站点构建好的 `dist/`，不要将代码、内审资料或环境变量上传为静态文件。
+### AI 问答额度（测试期）
+
+「找参考」「我的场地」和资料页「问一问」共用 `/api/agent`。访客在同一公网 IPv4 或 IPv6 /64 下每天共用 2 轮，按北京时间零点重置。有效登录账号使用独立的每日额度。当前账号默认 6 轮，网络每天最多发起 12 次模型请求，全站最多 100 次。客户端只负责显示，服务端用 D1 条件写入并检查实际占位结果。不同网络可以有独立的访客额度，办公室或公共网络可能多人共享额度。
+
+- 数据库绑定仍为 `DB`，沿用已有登录会话。在空的 AI 计数库首次查询时自动创建 `ai_calls` 表和索引，等效建表脚本见 `migrations/0002_ai_calls.sql`。不改动用户、会话或图书下载表。绑定或额度查询失败则暂停调用模型。
+- `GET /api/agent` 携带站内 `x-agent-client` 请求头，仅返回调用者当天的额度，不发起模型请求。正常回答后返回剩余轮次。超额返回 429。发生上游错误或回复被过滤时正常结算会归还个人额度，网络和站点仍计入尝试次数。未正常结算的占位保留至自然日结束。
+- 计数表使用按日变化的带密钥摘要，记录渠道、状态和模型返回的 token 用量，不保存原始 IP、问题、答案或现场图片。新请求会清理当天及前 6 天之外的记录。给生产环境单独配置 `AI_QUOTA_SECRET` 可隔离模型密钥轮换，未配置时使用服务端模型密钥生成摘要。更换摘要密钥会改变当天的计数标识，宜在换日时操作。
+- 可选服务端变量 `AI_MEMBER_DAILY`、`AI_NETWORK_DAILY`、`AI_SITE_DAILY` 分别控制账号、网络和站点上限。更改账号默认值也要同步更新 `src/scripts/atlas/quota.js` 首次提示。次数不能直接换算成费用，账单以服务商为准。
+- 本机验证使用 Node 24 和内存 SQLite。运行 `node --test scripts/test_atlas_quota.mjs scripts/test_atlas_owner_api.mjs scripts/test_atlas_13_rank.mjs`。
+
+Pages Functions 新增了对 `src/data/illustrated-cases.json` 的依赖，若从独立目录发布，务必在同一目录保留对应版本的 `functions/` 与 `src/data/illustrated-cases.json`。发布根目录只指定站点构建好的 `dist/`，不要将代码、内审资料或环境变量上传为静态文件。
 
 ## 第一次接手，从这里开始
 

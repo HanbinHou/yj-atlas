@@ -1,5 +1,6 @@
 import studies from '../../data/illustrated-cases.json';
 import { openWorkspace, beginLogin } from './store.js';
+import { createQuota } from './quota.js';
 import { atlasRank } from './rank.js';
 
 async function mount() {
@@ -9,6 +10,7 @@ let clearing=false, timer;
 const idsForSite=()=>projectIds;
 const studyFor=id=>cases.find(c=>c.id===id);
 const currentKey=ws.key;
+const quota=createQuota(ws.member,()=>{compose();updateFind()});
 const $=s=>document.querySelector(s), out=$('#thread'), side=$('#side'), pop=$('#pop'), light=$('#light'), modal=$('#formModal'), input=$('#ask');
 const h=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={
@@ -112,12 +114,12 @@ function compose(){
 
  $('#rightBtns').innerHTML=B('voice',ic('mic',19),'iBtn','','用系统听写输入')+B(busy?'stop':'send',busy?ic('stop',18,true):ic('up',20),'sendBtn','',busy?'停止生成':'发送');
  checkSend();
- $('#notice').innerHTML='AI 会参考近期对话、场地资料和所选图注。现场照片仅存本机，请勿填写敏感信息。';
+ $('#notice').innerHTML=page==='site'?quota.html()+'<span>AI 会参考近期对话、场地资料和图注。现场照片仅存本机，请勿填写敏感信息。</span>':'';
 }
 function sync(){persist();bar();drawSide();compose()}
 function refresh(end=true){sync();input.value=S.draft;resize();if(page==='site')drawThread(end)}
 function resize(){input.style.height='auto';input.style.height=Math.min(116,input.scrollHeight)+'px';checkSend()}
-function checkSend(){const e=$('[data-a="send"]');if(e)e.disabled=!input.value.trim()&&!S.quotes.length}
+function checkSend(){const e=$('[data-a="send"]');if(e)e.disabled=quota.blocked()||(!input.value.trim()&&!S.quotes.length)}
 function toChat(txt=''){closeAll();if(page!=='site')navigate('site');if(txt){S.draft=txt;input.value=txt;resize();persist()}input.focus({preventScroll:true});out.scrollTop=out.scrollHeight}
 function addQuotes(ids,stay=false){
  const add=ids.filter(x=>db[x]&&!S.quotes.includes(x));if(add.length+S.quotes.length>4){notify('一次最多引用 4 条，先移除一条再加');return}
@@ -163,7 +165,7 @@ function account(){
  panel(modal,'我的账号','<p>'+h(ws.member.name||ws.member.email)+'</p><p>场地、收藏和讨论单保存在当前浏览器，暂不跨设备同步。</p><p><a href="/account/">会员中心 ↗</a></p><div class="dialogActions">'+B('clearCheck','清除本机记录','danger')+B('logout','退出登录','soft')+'</div>');
 }
 function settings(){
- panel(modal,'关于场地助手','<p>提问时，问题、近期对话、已确认的场地情况和引用资料的文字会发给 DeepSeek。回答只供前期讨论，具体条件需要到场核实。</p><p>案例照片和图纸按图注与正文参与讨论。你添加的现场照片只保存在当前浏览器，不会发送给模型。换设备不能自动同步。</p>'+B('clearCheck','清除本机记录','danger w'))
+ panel(modal,'关于场地助手','<p>提问时，问题、近期对话、已确认的场地情况和引用资料的文字会发给 DeepSeek。回答只供前期讨论，具体条件需要到场核实。</p><p>找参考、我的场地和问一问共用 AI 额度，每天按北京时间 0 点重置。访客在同一公网 IP 下共享 2 轮，浏览和收藏案例不占额度。</p><p>案例照片和图纸按图注与正文参与讨论。你添加的现场照片只保存在当前浏览器，不会发送给模型。换设备不能自动同步。</p>'+B('clearCheck','清除本机记录','danger w'))
 }
 
 function siteForm(i){
@@ -199,6 +201,7 @@ function responseLinks(t,ids){
  return uniq([...Array.from(t.matchAll(/\[([A-Z][A-Z0-9-]*)\]/g),m=>m[1]),...ids]).filter(i=>db[i]).slice(0,3)
 }
 async function send(find=null){
+ if(quota.blocked())return;
  if(busy){notify('上一条回答仍在生成，请稍候');return}
  let q=find?find.query:input.value.trim(),ids=(find?(find.seed?[find.seed]:[]):[...S.quotes]).filter(i=>db[i]);if(!q&&!ids.length)return;
  if(!q)q=ids.length>1?'请比较这些参考，讲讲它们的不同和适用条件。':'我引用的这条参考，有什么值得借鉴？哪些地方不能直接照搬？';
@@ -214,6 +217,7 @@ async function send(find=null){
  }
  if(q.length>1200){notify('请将问题控制在 1200 字以内');return}
 
+ const draft=S.draft;
  const msg={role:'user',text:q,ids,find:!!find},job={controller:new AbortController(),find};busy=job;S.messages.push(msg);
  if(!find){S.draft='';S.quotes=[];input.value='';input.placeholder='继续聊聊，或引用新的参考…'}
  refresh();updateFind();
@@ -224,6 +228,15 @@ async function send(find=null){
    const res=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','x-agent-client':'yj-atlas-web'},body:JSON.stringify({question:q,history,workspace}),signal:job.controller.signal});
    if(!res.headers.get('content-type')?.includes('application/json'))throw Error('服务暂不可用，请稍后重试');
    const data=await res.json();
+   if(busy!==job)return;
+   quota.receive(data,res);
+   if(res.status===429){
+    // Keep confirmed turns, and return the unsent question to the composer.
+    S.messages=S.messages.filter(m=>m!==msg);
+    if(find){if(S.find.mid===find.mid)S.find.mid=''}
+    else {S.draft=S.draft||draft;S.quotes=uniq([...S.quotes,...ids]).slice(0,4)}
+    return;
+   }
    if(!res.ok||!data.ok||!data.answer)throw Error(data.error||'助手暂未能回答，请稍后重试');
    reply=data.answer;source='AI 场地助手';
   }finally{clearTimeout(timeout)}
@@ -232,7 +245,10 @@ async function send(find=null){
   const links=responseLinks(reply,ids);
   S.messages.push({mid:find?find.mid:Date.now()+'',find:!!find,role:'assistant',source,text:reply,question:q,ids:find&&links.length?links.slice(0,2):ids.length?ids:last.length?last:links.slice(0,2),links,proposed:proposal(q)});
   $('#live').textContent='已收到回复。'+reply.slice(0,130)
- }catch(e){if(busy===job)S.messages.push({...errMessage(job.controller.signal.aborted?'这次请求已超时':e.message==='Failed to fetch'?'网络连接中断':String(e.message||'请求未完成').slice(0,160),msg),find:!!find,mid:find?.mid})}
+ }catch(e){if(busy===job){
+   if(!find){S.draft=S.draft||draft;S.quotes=uniq([...S.quotes,...ids]).slice(0,4)}
+   S.messages.push({...errMessage(job.controller.signal.aborted?'这次请求已超时':e.message==='Failed to fetch'?'网络连接中断':String(e.message||'请求未完成').slice(0,160),msg),find:!!find,mid:find?.mid})
+ }}
  finally{if(busy===job){busy=null;refresh();updateFind();let a=out.lastElementChild?.lastElementChild;if(page==='site'&&a&&a.offsetHeight>out.clientHeight*.9)a.scrollIntoView({block:'start'})}}
 }
 function stop(){if(!busy)return;busy.controller.abort();busy=null;let m=S.messages.pop();if(m.find){S.find.mid='';refresh();updateFind();notify('已停止，仍可查看本地结果');return}S.draft=input.value||m.text;S.quotes=uniq([...m.ids,...S.quotes]).slice(0,4);refresh();notify('已停止等待，问题可重新编辑')}
@@ -264,6 +280,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialogOpen())close
 input.addEventListener('input',()=>{S.draft=input.value;resize();persist()});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!narrow()){e.preventDefault();send()}});
 document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-quota-login]')){e.preventDefault();persist();beginLogin();return}
+ if(e.target.closest('[data-quota-find]')){e.preventDefault();navigate('find',true);return}
  const el=e.target.closest('[data-a]');if(!el){if(e.target.tagName==='DIALOG'&&e.target.getBoundingClientRect().left>e.clientX)e.target.close();if(e.target.id==='workspace')closeAll();return}
  let {a,id}=el.dataset,n=Number(id);
  switch(a){
@@ -396,6 +414,7 @@ function renderPage(y=0){
  $('#studio').hidden=!chat;explorer.hidden=chat;document.body.classList.toggle('browsing',!chat);
  document.title=chat?'我的场地 — YJ Atlas':'找参考 · 城市更新案例与 AI 场地助手 — YJ Atlas';
  bar();if(chat){basket.hidden=true;explorer.innerHTML='';refresh();resize();out.scrollTop=out.scrollHeight;return}
+ $('#notice').innerHTML='';
  explorer.innerHTML=findPage();
  tray();explorer.scrollTop=y;
  S.find.y=explorer.scrollTop
@@ -485,6 +504,7 @@ async function startQuery(value){
  if(!q&&!f.seed){if(f.query){resetFind();return}$('#findInput')?.focus();notify('说说场地情况，或先选下方的一个方向');return}
  if(page!=='find')navigate('find',true);
  f.query=q;f.draft=q;f.mid=String(Date.now());f.carry='';f.starred=false;f.y=0;
+ if(quota.blocked()){f.mid='';persist();renderPage(0);return}
  const r=searchData();let best=r.ranked.slice(0,6);
  const words=q||'按这张参考的空间做法帮我找相似案例。';
  explorer.scrollTop=0;
@@ -496,9 +516,9 @@ function insight(r){
  if(!msg&&!m&&!f.carry&&!f.seed&&!r.gap)return '';
  let related=f.seed&&db[f.seed];
  const title=m?'正在找合适的参考…':msg?.role==='error'?'回答未完成':msg?msg.source:f.carry?'已带入场地对话 · 可修改搜索条件':related?'按这条参考找相似做法':'资料范围';
- const body=m?'下面可以先看匹配的案例。':msg?.text||(f.carry?(S.facts&&S.facts!==f.query?'已确认的场地条件 · '+S.facts:'以下按当前条件匹配。点「AI 找参考」继续分析。'):'');
+ const body=m?'下面可以先看匹配的案例。':msg?.text||(f.carry?(S.facts&&S.facts!==f.query?'已确认的场地条件 · '+S.facts:quota.blocked()?'以下为普通搜索结果。':'以下按当前条件匹配。点「AI 找参考」继续分析。'):'');
  return '<section class="insight"><div class="between"><b>'+ic('spark',16)+h(title)+'</b>'+
- (m?B('stop','停止','mini'):msg?.role==='error'?B('againFind','重试','mini'):B('transfer','回到场地对话 '+ic('arrow',15),'mini'))+'</div>'+
+ (m?B('stop','停止','mini'):msg?.role==='error'&&!quota.blocked()?B('againFind','重试','mini'):B('transfer','回到场地对话 '+ic('arrow',15),'mini'))+'</div>'+
  (body?'<p>'+textHTML(body,true)+'</p>':'')+(r.gap&&!body.includes(r.gap)?'<small>'+h(r.gap)+'</small>':'')+'</section>'
 }
 function findPage(){
@@ -508,7 +528,7 @@ function findPage(){
  '<div class="searchMain"><h1>想找什么样的空间？</h1>'+
  '<div id="findbox"><span class="glass">'+ic('search',21)+'</span>'+
  '<input type="search" autocomplete="off" aria-label="找参考" id="findInput" maxlength="350" placeholder="'+(f.seed?'再补充一点条件…':'试试「老厂区还在生产，想先开放一部分」')+'" value="'+h(f.draft)+'">'+
- B('findAI',ic('spark',17)+' AI 找参考','solid aiFind')+'</div>'+
+ B('findAI',quota.blocked()?'普通搜索':ic('spark',17)+' AI 找参考','solid aiFind')+'</div>'+quota.html(true)+
  '<div class="starterRow">'+(ch?B('emptyFind',ic('x',14)+' 清除搜索','wipeFind')+(f.seed?B('noSeed',h(db[f.seed].project)+' · 找相似 '+ic('x',14),'wipeFind',f.seed,'移除相似参考'):'')+r.tags.slice(0,4).map(t=>'<span>'+h(t)+'</span>').join(''):starters.map(s=>B('preset',h(s),'starter',s)).join(''))+'</div>'+(!ch&&recentQuestion?B('carry',ic('spark',14)+' 沿用上次讨论 <span>'+h(recentQuestion)+'</span>'+ic('arrow',14),'prevChat'):'')+'</div>'+
  (!ch?'<div class="findArt">'+art()+'</div>':'')+'</section>'+
  insight(r)+'<div class="findBar between"><h2>'+(f.starred?'收藏的案例':ch?'相关案例':'参考案例')+'</h2>'+
