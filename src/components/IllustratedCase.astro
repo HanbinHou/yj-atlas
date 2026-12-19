@@ -5,14 +5,14 @@ import { studioContact } from '../data/renewal-topics';
 import studies from '../data/illustrated-cases.json';
 
 const { study } = Astro.props;
-const projectId = study.hero.id.replace(/\d{3}$/, '');
+const projectId = study.id;
 const bodyImages = [study.hero, ...study.sections.flatMap(section => section.images)];
 const inBody = new Set(bodyImages.map(image => image.id));
 // Preserve the curated sequence and add only photographs missing from the index.
 const gallery = [...new Map([...study.gallery, ...bodyImages].map(image => [image.id, image])).values()];
 const references: Record<string, [string, string]> = {};
 for (const item of studies) {
-  const id = item.hero.id.replace(/\d{3}$/, '');
+  const id = item.id;
   references[id] = [item.name, item.hero.thumb];
   item.sections.forEach((section, index) => {
     references[`${id}-S${index + 1}`] = [section.title, section.images[0].thumb];
@@ -30,7 +30,7 @@ for (const item of studies) {
       <a href="/site/">我的场地 →</a>
     </nav>
     <header class="study-heading">
-      <p class="study-kicker">Atlas 外部案例 · {study.track} <span>{study.en}</span></p>
+      <p class="study-kicker">Atlas 外部案例 · {study.track} {study.en && <span>{study.en}</span>}</p>
       <div class="study-row">
         <h1>{study.name}</h1>
         <div data-study-actions={projectId}></div>

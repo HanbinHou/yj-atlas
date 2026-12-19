@@ -1,6 +1,7 @@
 ---
-const current = Astro.url.pathname;
-const find = /^\/(?:cases\/(?:columbia-circle|caoyang-centennial-park)|topics\/)/.test(current);
+import studies from '../data/illustrated-cases.json';
+const current = Astro.url.pathname.replace(/\/?$/, '/');
+const find = current.startsWith('/topics/') || studies.some(study => study.path === current);
 ---
 <header class="site-header">
  <div class="header-inner">
@@ -22,8 +23,8 @@ const find = /^\/(?:cases\/(?:columbia-circle|caoyang-centennial-park)|topics\/)
  .site-nav a{font-size:15px;letter-spacing:0;white-space:nowrap}
  .site-nav .active{border-bottom:2px solid #ae3e2b}
  .account-link{font-size:.85rem;white-space:nowrap;border:0}
- @media(max-width:760px){
-  .header-inner{flex-wrap:wrap;gap:.55rem;padding:10px 16px 0}
+ @media(max-width:768px){
+  .header-inner{flex-direction:row;flex-wrap:wrap;gap:.55rem;padding:10px 16px 0}
   .site-nav{order:3;width:100%;gap:clamp(.6rem,4vw,1.3rem);justify-content:flex-start;overflow:auto}
   .site-nav a{font-size:14px;padding:4px 0 10px}
   .site-nav a:last-child{font-size:12px;margin-left:auto}

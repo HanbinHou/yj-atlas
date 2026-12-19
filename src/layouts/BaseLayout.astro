@@ -1,4 +1,5 @@
 ---
+import studies from '../data/illustrated-cases.json';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import AgentWidget from '../components/AgentWidget.astro';
@@ -43,6 +44,6 @@ const fullTitle = title ? `${title} — YJ Atlas` : 'YJ Atlas — 咏迹探所';
     <slot />
   </main>
   <Footer />
-  {!/^\/cases\/(?:columbia-circle|caoyang-centennial-park)\/?$/.test(canonical.pathname) && <AgentWidget />}
+  {!studies.some(study => study.path === canonical.pathname.replace(/\/?$/, '/')) && <AgentWidget />}
 </body>
 </html>

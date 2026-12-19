@@ -1,6 +1,21 @@
 // 本地检索。图意来自案例图注、正文和阅读提示，标签描述可对照的空间问题。
 // 前两个标签代表主要内容，其余为辅助线索。分数只供排序，0 表示未匹配。
-export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
+// 简称、看点和空间特征来自各篇正文。图片编号、标题、城市和关键词随正式案例数据更新。
+const profiles = {
+  A01: [/良友红坊|武汉红坊/g, '看旧厂房广场如何把切割后的混凝土和旧砖重新用起来', '旧厂房 旧料再用 旧园区 建筑保留 广场 铺装 控制投入 办公园区'],
+  A02: [/首钢(?:园)?(?:[·.\s-]*六工汇)?|六工汇/g, '沿商业街看旧剧场、泵站和沉淀池如何各自保留使用', '旧厂房 工业遗产 建筑保留 旧园区 商业街区 沿街界面 步行联系 旧址更新'],
+  A03: [/金桥(?:万创)?(?:中心)?|万创中心/g, '从车库剖面和大台阶看楼间高差怎样变成午休去处', '办公园区 屋顶花园 高差 车库 旧园区 台阶 停留 步行联系 花园 广场'],
+  A04: [/瑞虹天地|月亮湾(?:社区商街)?/g, '看社区商街如何兼顾树下会合、日常通行和周末摆摊', '商业街区 沿街界面 社区商业 市集 树下 停留 入口 步行联系 活动场地'],
+  A05: [/蒙西(?:菜场|菜市)?|蒙自西路/g, '从入口坡道到摊位扶手，看有限预算可以先改善哪些买菜动作', '农贸市场 摊位 控制投入 社区商业 沿街界面 入口 坡道 竹构件'],
+  A06: [/祥符(?:桥|直街)?|宦塘河/g, '从街巷和三座桥对照游览路线与居民日常过河的路', '历史街区 滨水 步行联系 沿街界面 空中连廊 商业街区 场地记忆'],
+  P01: [/泾彩(?:绿地)?(?:口袋公园)?|北洋泾路|栖山路/g, '用街角剖面对照入口高差、园路和低处的雨水花园', '口袋公园 高差 雨水花园 下沉空间 社区公园 入口 步行联系 绿化 停留'],
+  P02: [/凯旋南路(?:桥下空间)?|漕溪路站/g, '看桥下狭长场地如何分开球场、围网和等候位置', '桥下空间 运动场地 狭长地块 活动场地 社区公园 停留'],
+  P03: [/和丰(?:未来社区)?/g, '看服务中心外的狭长余地如何在日常通行与市集之间切换', '市集 廊架 社区服务 狭长地块 步行联系 活动场地 雨水花园 停留 后期维护'],
+  P04: [/杨浦滨江(?:公共空间)?(?:二期)?|杨浦区?|黄浦江/g, '从岸线剖面看居民如何跨过防汛高差，从街道走到江边', '滨水 工业岸线 工业遗产 高差 步行联系 坡道 停留 树下 场地记忆'],
+  P05: [/杭钢(?:公园)?|大运河/g, '结合分析图和在建现场记录，看架高廊桥如何串联工业遗存', '工业遗产 工业公园 旧园区 空中连廊 分层步行 步行联系 场地记忆 建筑保留']
+};
+
+export function atlasRank({query = '', site = '', seed = '', ids = [], studies = []} = {}) {
   const cards = {
     C: ['看旧园区如何先用既有建筑开放一期，再增补功能', '分期开放 旧园区 建筑保留 对外开放 园区边界 沿街界面 步行联系 旧址更新'],
     C001: ['看二期室外台阶怎样兼作活动场地的边缘', '台阶 活动场地 停留 二期 高差'],
@@ -31,17 +46,9 @@ export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
     P012: ['用爆炸轴测图分辨各层步道的走向', '轴测 分层步行 步行联系 高差 布局 分层图解'],
     P013: ['沿纵剖面追踪全线标高变化与上下衔接', '剖面 纵剖面 高差 分层步行 狭长地块 分层图解']
   };
-  const all = Object.keys(cards);
-  const facets = Object.fromEntries(all.map(id => [id, cards[id][1].split(' ')]));
   const normalize = value => String(value || '').normalize('NFKC').toLowerCase().trim();
   const q = normalize(query);
   const origin = normalize(seed).toUpperCase();
-  const source = facets[origin];
-  const rows = [...new Set(ids)].map(id => ({id, score: 0, why: cards[id]?.[0] || '这条资料还没有图注，暂时无法判断图意'}));
-  if (!q && !origin) {
-    rows.forEach(row => { row.score = 1; });
-    return {tags: [], ranked: rows, gap: ''};
-  }
 
   const terms = {
     分期开放: /分期|分步|分段|一期|首期|第一期|先开|先做|先改|先试|逐步|先从哪|分批|先用|2018/,
@@ -90,7 +97,28 @@ export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
     剖面: /剖面|剖切|断面|剖视/,
     横剖面: /横剖|横断/,
     纵剖面: /纵剖|纵向剖|纵断/,
-    轴测: /轴测|爆炸图|分解图|分层图|图解/
+    轴测: /轴测|爆炸图|分解图|分层图|图解/,
+    旧厂房: /厂房|老厂|旧厂|工厂|厂区|工业建筑|厂子/,
+    工业遗产: /工业(?:遗产|遗存|遗址|厂区|公园|岸线)|高炉|钢厂|工业建筑/,
+    工业公园: /工业(?:遗产|遗址|遗存)?公园|钢厂|高炉|园区实体模型/,
+    旧料再用: /旧材|旧料|旧砖|红砖|混凝土|旧铺地|废料|地坪|材料再利用/,
+    办公园区: /办公|写字楼|国有园区|午休|楼间/,
+    车库: /车库|顶板/,
+    屋顶花园: /屋顶|屋面|车库顶/,
+    商业街区: /商业|商场|商街|内街|购物|消费|业态|招商/,
+    社区商业: /社区.{0,4}(?:商|市集|菜场|菜市)|邻里商业/,
+    历史街区: /老街|古镇|历史街区|传统风貌|文旅|旅游|游客/,
+    滨水: /滨水|滨江|水岸|沿江|沿河|江边|河边|岸线|驳岸|河岸|亲水|临水/,
+    工业岸线: /工业岸线|防汛|防洪|轮渡|码头/,
+    摊位: /摊位|摊主|柜台|鲜肉|水产|卖菜/,
+    竹构件: /竹篱|竹构|竹艺|店招/,
+    坡道: /坡道|轮椅|推车/,
+    口袋公园: /口袋(?:公园|绿地)|小公园|街角|小绿地|三角绿地/,
+    雨水花园: /雨水|排水|海绵城市|生境/,
+    运动场地: /运动|体育|球场|篮球|打球|健身|乒乓球|围网/,
+    市集: /摆摊|市集|集市/,
+    廊架: /廊架|竹蜻蜓/,
+    社区服务: /邻里|老小区|社区服务|社区中心|未来社区|养老/
   };
   const projects = {
     C: /上生(?:[·.\s-]*新所)?|新所|长宁|延安西路|columbia[ -]*circle|生物制品研究所/g,
@@ -98,25 +126,95 @@ export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
   };
   const elevated = new Set(['C005','C006','C007','P004','P005','P006','P007','P010','P011','P012','P013']);
   const drawings = new Set(['C002','P002','P007','P012','P013']);
+  const names = {C: '上生·新所', P: '曹杨百禧公园'};
+  const parent = Object.fromEntries(Object.keys(cards).map(id => [id, id[0]]));
+  const areas = {C: '上海长宁', P: '上海普陀'};
+  const tracks = {C: '资产盘活', P: '公共空间'};
+  const titles = {}, keywords = new Set(), paragraphs = new Set();
+  const photos = new Set(Object.keys(cards).filter(id => id.length > 1 && !drawings.has(id) && id !== 'C009'));
+  const topics = text => Object.keys(terms).filter(tag => terms[tag].test(text));
+  for (const study of studies) {
+    const id = study.id || (/^[AP]\d{2}$/.test(study.en) ? study.en : study.hero.id.replace(/\d{3}$/, ''));
+    if (!profiles[id] && id !== 'C' && id !== 'P') continue;
+    if (profiles[id]) {
+      const [alias, why, features] = profiles[id];
+      projects[id] = alias;
+      cards[id] = [why, features];
+    }
+    names[id] = study.name;
+    parent[id] = id;
+    areas[id] = study.facts?.find(([label]) => label === '地点')?.[1] || '';
+    tracks[id] = study.track;
+    const category = study.facts?.find(([label]) => label === '项目类型与范围')?.[1]?.split('·')[0].trim();
+    for (const tag of [...(study.keywords || []), ...(category ? [category] : [])]) {
+      if (tag.length < 2 || ['更新','改造'].includes(tag)) continue;
+      keywords.add(tag);
+      cards[id][1] += ' ' + tag;
+    }
+    const sections = study.sections || [];
+    sections.forEach((part, i) => {
+      const sectionId = id + '-S' + (i + 1);
+      paragraphs.add(sectionId);
+      titles[sectionId] = part.title;
+      cards[sectionId] = [part.title, topics(part.title + part.copy).join(' ')];
+      parent[sectionId] = id;
+    });
+    for (const image of [study.hero, ...study.gallery, ...sections.flatMap(part => part.images)]) {
+      const key = image.id;
+      titles[key] = image.title;
+      if (cards[key]) continue;
+      const tags = topics(image.title);
+      if (/改造前|更新前|原厂区|原有|遗存/.test(image.title)) tags.push('场地记忆');
+      if (/廊桥|步行桥|高架/.test(image.title)) elevated.add(key);
+      if (image.diagram) drawings.add(key);
+      else photos.add(key);
+      cards[key] = ['看' + image.title, tags.join(' ')];
+      parent[key] = id;
+    }
+  }
+  const all = Object.keys(cards);
+  const facets = Object.fromEntries(all.map(id => [id, [...new Set(cards[id][1].split(' ').filter(Boolean))]]));
+  const source = facets[origin] && [...new Set([...facets[origin], ...facets[parent[origin]].slice(0, 4)])];
+  const rows = [...new Set(ids)].map(id => ({id, score: 0, why: cards[id]?.[0] || '未找到这条资料'}));
+  if (!q && !origin) {
+    rows.forEach(row => { row.score = 1; });
+    return {tags: [], ranked: rows, gap: ''};
+  }
   const read = text => {
     const labels = [], groups = [], exact = [], weights = new Map();
     const add = (name, weight = 1) => weights.set(name, Math.max(weight, weights.get(name) || 0));
     for (const [key, pattern] of Object.entries(projects)) {
+      const full = normalize(names[key]);
+      if (text.includes(full)) text = text.replaceAll(full, () => {
+        groups.push(key);
+        labels.push(names[key]);
+        return ' ';
+      });
       text = text.replace(pattern, () => {
         groups.push(key);
-        labels.push(key === 'C' ? '上生·新所' : '曹杨百禧公园');
+        labels.push(names[key]);
         return ' ';
       });
     }
-    text = text.replace(/(?:^|[^a-z0-9])([cp](?:\d{3})?)(?=$|[^a-z0-9])/g, (_, id) => {
+    text = text.replace(/\b([ap]\d{2}(?:-(?:s\d+|\d+))?|[cp](?:\d{3}|-s\d+)?)\b/g, (_, id) => {
       exact.push(id.toUpperCase());
       labels.push(id.toUpperCase());
       return ' ';
     });
+    const places = [];
+    text = text.replace(/上海|杭州|武汉|宁波|北京|拱墅区?|江岸区?|石景山|虹口区?|浦东新区|徐汇区?|鄞州区?/g, place => {
+      places.push(place);
+      labels.push(place);
+      return ' ';
+    });
+    const track = /^\s*(资产盘活|公共空间)(?:类|案例)?\s*$/.exec(text)?.[1];
+    if (track) {
+      labels.push(track);
+      text = '';
+    }
     const noBridge = /(?:不(?:要|想|做|建|能|考虑|需要|希望|用|打算|愿|再|搞|造|架|修|走|搭|喜欢|看|适合)|避免|别|去掉|排除|取消|放弃|拒绝|没钱)[^，。；,;！？、]{0,7}(?:桥|连廊|架空|高架|空中步道)|只(?:考虑|做|走|想看)地面|无桥/.test(text);
     const noWater = /(?:不要|不想|不做|不建|不考虑|避免|放弃|排除|不喜欢|别做).{0,3}(?:水面|水景|泳池|水池)/.test(text);
     const budget = /预算|投入有限|钱不多|资金有限|经费|省钱|省点钱|造价|低投入|小投入|低成本|成本控制|没钱|少花钱|花多少钱|便宜|微更新|轻改造/.test(text);
-    const factory = /厂区|工厂|厂房|旧厂|老厂|酒厂|仓库|工业遗产|工业建筑/.test(text);
     const producing = /还在生产|仍(?:在|有)生产|生产中|继续生产|正常生产|不停产|不能停|边生产|在产|不停工|生产线|生产区/.test(text);
     const commercial = /商业|招商|租金|盈利|回本|业态|商户|开店|商铺|客流|消费/.test(text);
     const access = /无障碍|轮椅|坡度/.test(text);
@@ -136,6 +234,7 @@ export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
     }
     if (budget) {
       labels.push('控制投入');
+      add('控制投入', 1.2);
       add('分期开放', 0.8);
       add('建筑保留', 0.4);
     }
@@ -146,6 +245,7 @@ export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
     }
     if (upkeep) {
       labels.push('后期维护');
+      add('后期维护');
       add('绿化', 0.6);
       add('铺装', 0.6);
       add('泳池', 0.5);
@@ -160,10 +260,16 @@ export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
       add(name, ['步行联系','停留','旧址更新','高差','布局'].includes(name) ||
         (name === '社区公园' && commercial) ? 0.65 : 1);
     }
-    return {weights, groups, exact, labels, noBridge, noWater, budget, factory, producing, commercial, access, upkeep, drawingsOnly, photosOnly, whole};
+    for (const keyword of keywords) {
+      if (text.includes(keyword) && !weights.has(keyword)) {
+        labels.push(keyword);
+        add(keyword, 1.5);
+      }
+    }
+    return {text: text.trim(), places, track, weights, groups, exact, labels, noBridge, noWater, budget, producing, commercial, access, upkeep, drawingsOnly, photosOnly, whole};
   };
   const intent = read(q), context = read(normalize(site));
-  const {weights, groups, exact, labels, noBridge, budget, producing, commercial, factory, access, upkeep, drawingsOnly, photosOnly, whole} = intent;
+  const {weights, groups, exact, labels, noBridge, budget, producing, commercial, access, upkeep, drawingsOnly, photosOnly, whole} = intent;
   const relevant = (id, keys) => facets[id].reduce((total, key, i) => total + (keys.get(key) || 0) * (i < 2 ? 10 : 5), 0);
   const similarity = new Map();
   if (source) {
@@ -173,27 +279,44 @@ export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
       similarity.set(tag, (i < 2 ? 2 : 1) / Math.sqrt(n));
     });
   }
-  const similarityOnly = !q || /^(?:找|看|搜|更多|类似|相似|的|图|图片|案例|参考|一下|一找|一看|一搜)+$/.test(q);
+  const similarityOnly = !q || /^(?:找|看|搜|更多|类似|相似|的|图|图片|案例|参考|一下|一找|一看|一搜|按这张|帮我|做法|空间|[，。 ])+$/.test(q);
+  const scoped = groups.length || intent.places.length || intent.track;
+  const inScope = id => (!groups.length || groups.includes(id)) &&
+    (!intent.places.length || intent.places.some(place => areas[id]?.includes(place))) &&
+    (!intent.track || tracks[id] === intent.track);
+  const requested = new Set(ids);
+  // 具体场地类型优先于“社区”“预算”等共性描述，不让无关类型仅凭辅助条件入选。
+  const specific = ['农贸市场', '口袋公园', '旧厂房', '工业遗产', '运动场地', '工业岸线', '雨水花园',
+    '车库', '屋顶花园', '历史街区', '旧料再用', '摊位', '市集', '滨水'].filter(tag => weights.has(tag));
+  const focused = new Set(all.filter(id => !paragraphs.has(id) && specific.some(tag => facets[id].includes(tag))).map(id => parent[id]));
   const match = id => {
     if (!facets[id] || id === origin) return 0;
-    if (exact.length) return exact.includes(id) ? 100 : 0;
-    if (groups.length && !groups.includes(id[0])) return 0;
+    const project = parent[id];
+    if (exact.length) return exact.some(key => key === id || (!requested.has(key) && parent[key] === id)) ? 100 : 0;
+    if (!inScope(project)) return 0;
+    if (!groups.length && !producing && focused.size && !focused.has(project)) return 0;
+    if (source && similarityOnly && studies.length > 2 && parent[origin] === project) return 0;
     if (noBridge && elevated.has(id)) return 0;
     if (intent.noWater && id === 'C003') return 0;
     if (drawingsOnly && !drawings.has(id)) return 0;
-    if (photosOnly && (id.length === 1 || drawings.has(id) || id === 'C009')) return 0;
+    if (photosOnly && !photos.has(id)) return 0;
     let score = relevant(id, weights);
     // 排除架空方案后，先用总平检查地面断点，局部照片作为补充。
     if (noBridge && id === 'P002') score += 5;
     if (noBridge && id === 'C002') score += 4;
     if (!weights.size) {
-      if (groups.length || whole || drawingsOnly || photosOnly) score = id.length === 1 ? 20 : 5;
-      else if (source && similarityOnly) score = relevant(id, similarity);
+      if (source && similarityOnly) score = relevant(id, similarity);
+      else if (scoped || whole || drawingsOnly || photosOnly) score = id === project ? 20 : 5;
+    }
+    const caption = normalize(titles[id]);
+    if (caption && intent.text.length >= 2 && !noBridge && !intent.noWater) {
+      if (intent.text === caption) score += 40;
+      else if (caption.includes(intent.text)) score += 12;
     }
     if (!score) return 0;
     // 场地和相似图只在已命中查询时辅助排序，不能把无关内容带进结果。
     if (source && weights.size) score += Math.min(4, relevant(id, similarity) / 3);
-    if (context.groups.includes(id[0])) score += 1;
+    if (context.groups.includes(project)) score += 1;
     if (context.noBridge && elevated.has(id) && !weights.has('空中连廊')) score *= 0.8;
     else score += Math.min(2, relevant(id, context.weights) / 8);
     return Math.max(1, Math.round(score * 10));
@@ -201,20 +324,30 @@ export function atlasRank({query = '', site = '', seed = '', ids = []} = {}) {
   const scores = Object.fromEntries(all.map(id => [id, match(id)]));
   // 案例也能按所含图片被找到，例如“横剖面”。图号和纯图纸筛选保留精确范围。
   if (!exact.length && !drawingsOnly && !photosOnly) {
-    for (const project of ['C', 'P']) {
+    for (const project of Object.keys(names)) {
       if (project === origin) continue;
-      const best = Math.max(...all.filter(id => id.length > 1 && id[0] === project).map(id => scores[id]));
+      const best = Math.max(0, ...all.filter(id => id !== project && parent[id] === project && !paragraphs.has(id)).map(id => scores[id]));
       scores[project] = Math.max(scores[project], Math.round(best * 0.8));
     }
   }
   rows.forEach(row => { row.score = scores[row.id] || 0; });
   rows.sort((a, b) => b.score - a.score);
+  if (source && similarityOnly && studies.length > 2) {
+    // 只保留较接近的跨项目结果。未入选项仍在原协议中返回，分数为 0。
+    const minimum = (rows[0]?.score || 0) * 0.35;
+    const selected = new Set();
+    for (const row of rows) {
+      const project = parent[row.id];
+      if (row.score < minimum || (selected.size >= 4 && !selected.has(project))) row.score = 0;
+      else selected.add(project);
+    }
+    rows.sort((a, b) => b.score - a.score);
+  }
   let gap = '';
-  if (!rows[0]?.score) gap = '现有两个案例里没找到对应资料。可以试试「分期开放」或「社区公园」。';
+  if (!rows[0]?.score) gap = '暂时没找到匹配的资料。可以试试项目名、城市或具体的空间问题。';
   else if (producing) gap = budget ? '现有资料可对照分期和出入口，缺少在产厂区的改造记录与造价数据。' : '现有案例没有在产改造记录，可先对照开放范围与出入口。';
-  else if (budget) gap = '可对照先开放哪一段。现有资料没有工程造价，无法验证节省金额。';
+  else if (budget) gap = '可先对照改造范围与保留做法。具体造价和节省金额仍需核实。';
   else if (commercial) gap = '可对照街道入口与日常步行路线。现有资料没有商铺客流和经营数据。';
-  else if (factory) gap = '库里暂缺厂房改造实录，可参照旧园区如何利用既有建筑。';
   else if (access) gap = '剖面可帮助辨认高差，坡度和无障碍路线还需查阅实测资料。';
   else if (upkeep) gap = '可从图中辨认维护对象，实际养护费用和工时仍需核实。';
   return {tags: [...new Set(labels)].slice(0, 6), ranked: rows, gap};

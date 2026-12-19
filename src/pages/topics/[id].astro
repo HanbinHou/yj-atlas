@@ -43,7 +43,7 @@ const related = studies.filter(item => item.topic === topic.id);
         <figcaption>{study.hero.title} · {study.hero.credit} · <a href={study.hero.source} target="_blank" rel="noopener noreferrer">图源 ↗</a></figcaption>
       </figure>
       <p>{study.heading}</p>
-      <p>{topic.id === 'asset-reuse' ? '可借鉴分期开放和公共路径组织。原址有自己的历史与区位条件，具体业态要重新判断。' : '可借鉴狭长场地的入口与停留点组织。滨水项目还需单独核实岸线条件和管理要求。'}</p>
+      <p>{study.intro}</p>
       <a href={study.path}>查看实景、图纸与缩略图集 →</a>
     </section>)}
 

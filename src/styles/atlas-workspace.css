@@ -224,7 +224,9 @@ a.brand{font-weight:700;color:#252b27}.studioOut{font-size:14px}
 .badge{position:absolute;top:15px;left:15px;padding:5px 11px;line-height:1.45;background:#fffffff2;color:#414640;font-size:12px;letter-spacing:.03em;border-radius:6px;pointer-events:none}
 .caseCover .fav{width:35px;height:35px;border-radius:10px;top:14px;right:14px}
 .caseCover .fav svg{width:18px;height:18px}
-.caseLine{margin:15px 0 6px}.caseName{font-size:clamp(21px,1.72vw,26px);font-weight:630;line-height:1.4;letter-spacing:-.04em;gap:12px}.caseName svg{transform:rotate(-40deg);color:#62665d}
+.caseLine{margin:15px 0 6px;align-items:flex-start}
+.caseLine .caseName{min-width:0;overflow-wrap:anywhere}
+.caseLine .caseName svg,.caseLine>button{flex-shrink:0}.caseName{font-size:clamp(21px,1.72vw,26px);font-weight:630;line-height:1.4;letter-spacing:-.04em;gap:12px}.caseName svg{transform:rotate(-40deg);color:#62665d}
 .bigCard p{font-size:15px;letter-spacing:.005em;color:#484e49}
 .caseMeta{margin-top:6px;color:#83877e;font-size:12px}
 .pickBtn{background:#fdfdfa;border:1px solid #dedfd8;color:#3e4740;padding:6px 11px;gap:4px;font-size:13px;line-height:1.45;border-radius:8px;white-space:nowrap}

@@ -56,8 +56,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </section>
         <div class="findBar between"><h2>参考案例</h2></div>
         <div class="projects">
-          {cases.map(c=><article class="bigCard">
-            <div class="caseCover"><a class="coverOpen" href={c.path}><img src={c.hero.body} alt={c.hero.title} width={c.hero.width} height={c.hero.height}/></a><span class="badge">{c.track}</span></div>
+          {cases.map((c,index)=><article class="bigCard">
+            <div class="caseCover"><a class="coverOpen" href={c.path}><img loading={index < 2 ? 'eager' : 'lazy'} decoding="async" src={c.hero.body} alt={c.hero.title} width={c.hero.width} height={c.hero.height}/></a><span class="badge">{c.track}</span></div>
             <div class="caseLine"><a class="caseName" href={c.path}><b>{c.name}</b></a></div>
             <p>{c.heading}</p><div class="caseMeta">{c.facts[0][1]}　/　{c.hero.credit}</div>
           </article>)}

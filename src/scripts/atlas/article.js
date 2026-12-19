@@ -60,7 +60,7 @@ function render() {
       button.append(image);
     }
     const tag = document.createElement('span');
-    tag.textContent = !thumb ? '现场' : id.length === 1 ? '案例' : id.includes('-S') ? '段落' : id;
+    tag.textContent = !thumb ? '现场' : /^(?:C|P|[AP]\d{2})$/.test(id) ? '案例' : id.includes('-S') ? '段落' : id;
     button.append(tag);
     picks.append(button);
   }

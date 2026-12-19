@@ -42,8 +42,8 @@ export async function catalog() {
       type: 'case', typeLabel: '案例', title: s.name, slug: s.slug, topic: s.topic,
       url: s.path, description: s.intro,
       subtitle: `外部参考 · ${s.track} · ${s.heading}`,
-      tags: [s.en, s.track, s.heading, ...s.facts.map(([, value]) => value)],
-      extra: [], body: [s.intro, ...s.sections.map(section => section.title + ' ' + section.copy), s.limits].join('\n'),
+      tags: [s.en, s.track, s.heading, ...(s.keywords || []), ...s.facts.map(([, value]) => value)].filter(Boolean),
+      extra: [s.id, ...s.gallery.map(image => image.title)], body: [s.intro, ...s.sections.map(section => section.title + ' ' + section.copy), ...s.guide.map(row => row.join(' ')), s.limits, s.compare].join('\n'),
     })),
     ...cases.map((entry) => ({
       type: 'case' as const,

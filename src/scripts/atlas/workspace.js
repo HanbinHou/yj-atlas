@@ -36,7 +36,7 @@ const tag=(url,txt)=>/^https:\/\//.test(url)?'<a href="'+h(url)+'" target="_blan
 const db={},allPics=[];
 
 cases.forEach(c=>{
- const id=c.hero.id.replace(/\d+$/,'');c.id=id;db[id]={id,title:c.name,project:c.name,kind:'案例',pic:c.hero.id,note:c.intro+' '+c.compare+' '+c.limits,case:id,source:'https://yjatlas.com'+c.path};
+ const id=c.id;db[id]={id,title:c.name,project:c.name,kind:'案例',pic:c.hero.id,note:c.intro+' '+c.compare+' '+c.limits,case:id,source:'https://yjatlas.com'+c.path};
  c.sections.forEach((p,j)=>{let k=id+'-S'+(j+1);p.id=k;db[k]={id:k,title:p.title,kind:'段落',project:c.name,pic:p.images[0].id,case:id,note:p.copy}});
  for(let pic of [...c.gallery,...c.sections.flatMap(x=>x.images),c.hero]){if(db[pic.id])continue;images[pic.id]=pic.thumb;
  let part=c.sections.find(x=>x.images.some(t=>t.id===pic.id));
@@ -82,7 +82,7 @@ function greeting(){
  '<div class="between subH"><h3>'+(S.saved.length>=3?'从收藏开始':'从一张图开始')+'</h3>'+B('discover','浏览案例 '+ic('right',15),'mini')+'</div><div class="startpics">'+ref.map(id=>{let d=db[id];return B('quote',photo(id)+'<span>'+h(d.project)+'<small>'+h(d.kind==='案例'?d.kind:d.title.split(' · ')[0])+'</small></span><i>'+ic(S.quotes.includes(id)?'check':'plus',16)+'</i>','startpic',id,'引用 '+d.title)}).join('')+'</div>')+'</div>'
 }
 function textHTML(t,caseOnly=false){
- return h(t).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/^#{1,4}\s+(.+)$/gm,'<b>$1</b>').replace(/\[([CP](?:\d{3}|-S\d)?|U\d+)\]/g,(v,id)=>{
+ return h(t).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/^#{1,4}\s+(.+)$/gm,'<b>$1</b>').replace(/\[([A-Z][A-Z0-9-]*)\]/g,(v,id)=>{
   if(!db[id])return v;
   const target=db[id].case;
   if(caseOnly)return target?B('article','['+target+']','cite',target,'查看 '+db[target].title):v;
@@ -95,7 +95,7 @@ function chip(id,remove=false){
 }
 function answers(m,i){
  if(m.role==='hint')return '<article class="message agent"><div class="byline">'+ic('spark',18)+' 场地助手</div><div class="bubble">'+h(m.text)+'</div><div class="row chips options">'+m.options.map(t=>B('quick',h(t),'soft',t)).join('')+'</div></article>';
- let sent=m.role==='user',error=m.role==='error',evi=uniq([...(m.ids||[]),...Array.from((m.text||'').matchAll(/\[([CP]\d{3})\]/g),a=>a[1])]).filter(id=>db[id]);
+ let sent=m.role==='user',error=m.role==='error',evi=uniq([...(m.ids||[]),...Array.from((m.text||'').matchAll(/\[([CP]\d{3}|[AP]\d{2}-\d{2,3})\]/g),a=>a[1])]).filter(id=>db[id]);
  return '<article class="message '+(sent?'owner':'agent')+'">'+(sent?'':'<div class="byline">'+ic('spark',18)+' Atlas <small>'+h(m.source||'场地助手')+'</small></div>')+(sent&&evi.length?'<div class="chips">'+evi.map(id=>chip(id)).join('')+'</div>':'')+'<div class="bubble">'+(sent?(m.find?'<small class="findFrom">找参考</small>':'')+h(m.text):textHTML(m.text))+'</div>'+
  (error?'<div class="row ops">'+B('retry',ic('again',15)+' 重新编辑','mini',i)+'</div>':sent?'':(m.links?.length?'<div class="results">'+m.links.filter(x=>db[x]).map(id=>B('view',photo(id)+'<span>'+h(db[id].title)+'<small>'+h(db[id].project)+' · '+h(db[id].kind)+'</small></span>','res',id)).join('')+'</div>':'')+
  (m.proposed?'<div class="factProposal between"><div><small>待你确认 · 场地条件</small><p>'+h(m.proposed)+'</p></div>'+B('editSite','核对并记录','soft',i)+'</div>':'')+
@@ -196,7 +196,7 @@ function proposal(q){
 }
 function errMessage(t,c){return {role:'error',source:'尚未得到模型回复',text:t+'。问题和引用仍在上方，可重新编辑。',q:c.text,ids:c.ids}}
 function responseLinks(t,ids){
- return uniq([...Array.from(t.matchAll(/\[([CP](?:\d{3}|-S\d)?)\]/g),m=>m[1]),...ids]).filter(i=>db[i]).slice(0,3)
+ return uniq([...Array.from(t.matchAll(/\[([A-Z][A-Z0-9-]*)\]/g),m=>m[1]),...ids]).filter(i=>db[i]).slice(0,3)
 }
 async function send(find=null){
  if(busy){notify('上一条回答仍在生成，请稍候');return}
@@ -346,7 +346,7 @@ async function init(){
 // Full-page routes. Only a route identifier is placed into history.
 const explorer=$('#discoverPage'), basket=$('#basket');
 let page='find',scrollTimer=0,cameFromChat=false;
-const starters=['旧厂房改造','分期开放','社区公园','院落停留','空中连廊'];
+const starters=['旧厂房改造','分期开放','社区公园','菜场改造','滨水空间'];
 const blankFind=()=>({query:'',draft:'',starred:false,seed:'',mid:'',carry:'',y:0});
 const projectIds=cases.map(c=>c.id);
 const routePath=p=>p==='site'?'/site/':'/';
@@ -448,7 +448,7 @@ function searchData(){
   const items=projectIds.filter(id=>!f.starred||bookmarks.has(id));
   return {items,ranked:items,why:{},tags:[],gap:''}
  }
- const r=atlasRank({query:f.query,seed:f.seed,site:S.facts,ids:[...projectIds,...allPics]});
+ const r=atlasRank({query:f.query,seed:f.seed,site:S.facts,ids:[...projectIds,...allPics],studies:cases});
  const hits=r.ranked.filter(t=>t.score>0&&t.id!==f.seed);
  const why={};
  for(const t of hits){
@@ -518,7 +518,7 @@ function findPage(){
 }
 function bigCard(id,r){
  const x=db[id],c=studyFor(id);
- return '<article class="bigCard"><div class="caseCover">'+'<a class="coverOpen" href="'+h(c.path)+'"><img width="'+c.hero.width+'" height="'+c.hero.height+'" src="'+h(c.hero.body)+'" alt="'+h(x.title)+'"></a>'+'<span class="badge">'+h(c.track)+'</span>'+saveBtn(id,true)+'</div>'+
+ return '<article class="bigCard"><div class="caseCover">'+'<a class="coverOpen" href="'+h(c.path)+'"><img decoding="async" loading="'+(projectIds.indexOf(id)<2?'eager':'lazy')+'" width="'+c.hero.width+'" height="'+c.hero.height+'" src="'+h(c.hero.body)+'" alt="'+h(x.title)+'"></a>'+'<span class="badge">'+h(c.track)+'</span>'+saveBtn(id,true)+'</div>'+
  '<div class="caseLine between">'+'<a class="caseName" href="'+h(c.path)+'"><b>'+h(x.title)+'</b>'+ic('arrow',19)+'</a>'+pickBtn(id)+'</div><p>'+h(S.find.query||S.find.seed?r.why[id]||c.heading:c.heading)+'</p>'+
  '<div class="caseMeta">'+h(c.facts[0][1].split(' · ')[0])+'　/　'+allPics.filter(i=>db[i].case===id).length+' 张图　/　'+h(db[x.pic].credit)+'</div></article>'
 }
