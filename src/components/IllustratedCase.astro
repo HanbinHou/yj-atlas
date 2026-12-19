@@ -2,17 +2,41 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IllustratedCaseFigure from './IllustratedCaseFigure.astro';
 import { studioContact } from '../data/renewal-topics';
+import studies from '../data/illustrated-cases.json';
 
 const { study } = Astro.props;
+const projectId = study.hero.id.replace(/\d{3}$/, '');
+const bodyImages = [study.hero, ...study.sections.flatMap(section => section.images)];
+const inBody = new Set(bodyImages.map(image => image.id));
+// Preserve the curated sequence and add only photographs missing from the index.
+const gallery = [...new Map([...study.gallery, ...bodyImages].map(image => [image.id, image])).values()];
+const references: Record<string, [string, string]> = {};
+for (const item of studies) {
+  const id = item.hero.id.replace(/\d{3}$/, '');
+  references[id] = [item.name, item.hero.thumb];
+  item.sections.forEach((section, index) => {
+    references[`${id}-S${index + 1}`] = [section.title, section.images[0].thumb];
+  });
+  for (const image of [item.hero, ...item.gallery, ...item.sections.flatMap(section => section.images)]) {
+    references[image.id] = [image.title, image.thumb];
+  }
+}
 ---
 
 <BaseLayout title={study.name} description={study.intro} image={study.hero.body}>
-  <article class="container study" style={`--study-accent: ${study.accent}`}>
-    <a class="study-back" href="/cases/#illustrated-cases">← 返回案例库</a>
+  <article class="container study" style={`--study-accent: ${study.accent}`} data-study-refs={JSON.stringify(references)}>
+    <nav class="study-nav" aria-label="案例导航">
+      <a href="/">← 返回找参考</a>
+      <a href="/site/">我的场地 →</a>
+    </nav>
     <header class="study-heading">
       <p class="study-kicker">Atlas 外部案例 · {study.track} <span>{study.en}</span></p>
-      <h1>{study.name}</h1>
+      <div class="study-row">
+        <h1>{study.name}</h1>
+        <div data-study-actions={projectId}></div>
+      </div>
       <p class="study-question">{study.heading}</p>
+      <a class="study-jump" href="#gallery">查看图集 · {gallery.length} 张 ↓</a>
     </header>
     <IllustratedCaseFigure image={study.hero} variant="hero" />
     <p class="study-intro">{study.intro}</p>
@@ -21,9 +45,12 @@ const { study } = Astro.props;
     </dl>
 
     {study.sections.map((section, i) => (
-      <section class="study-section" aria-labelledby={`study-part-${i}`}>
+      <section class="study-section" id={`${projectId}-S${i + 1}`} aria-labelledby={`study-part-${i}`}>
         <p class="study-kicker">{i === 0 ? '01 / 场地沿革与骨架' : '02 / 空间细读'}</p>
-        <h2 id={`study-part-${i}`}>{section.title}</h2>
+        <div class="study-row">
+          <h2 id={`study-part-${i}`}>{section.title}</h2>
+          <div data-study-actions={`${projectId}-S${i + 1}`}></div>
+        </div>
         <p class="study-text">{section.copy}</p>
         <IllustratedCaseFigure image={section.images[0]} />
         <div class="study-pair">
@@ -52,58 +79,68 @@ const { study } = Astro.props;
       </ul>
     </section>
 
-    <section class="study-section" aria-labelledby="study-gallery" id="gallery">
+    <section class="study-section" aria-labelledby="study-gallery" id="gallery" tabindex="-1">
       <p class="study-kicker">04 / VISUAL INDEX</p>
       <h2 id="study-gallery">缩略图集</h2>
-      <p class="study-text">{study.gallery.length} 张精选。点击看大图，图注仍可回到原始发表页。</p>
+      <p class="study-text">{gallery.length} 张精选。点击看大图，图注仍可回到原始发表页。</p>
       <div class="study-gallery">
-        {study.gallery.map(image => <IllustratedCaseFigure image={image} variant="thumb" />)}
+        {gallery.map(image => <IllustratedCaseFigure image={image} variant="thumb" anchor={!inBody.has(image.id)} />)}
       </div>
     </section>
 
+    <template id="study-controls">
+      <button type="button" class="study-control" data-study-toggle="saved" aria-pressed="false" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg>
+        <span>收藏</span>
+      </button>
+      <button type="button" class="study-control" data-study-toggle="quotes" aria-pressed="false" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="add" d="M12 5v14M5 12h14"/><path class="check" d="m5 12 5 5L20 7"/></svg>
+        <span>选入对话</span>
+      </button>
+    </template>
+    <aside id="study-tray" aria-label="本轮对话引用" hidden>
+      <strong id="study-count"></strong>
+      <div id="study-picks"></div>
+      <button type="button" id="study-clear">清空</button>
+      <a href="/site/">带到我的场地 →</a>
+    </aside>
+    <div id="study-feedback" role="status" aria-live="polite"></div>
     <dialog class="study-dialog" id="study-photo-viewer" aria-labelledby="study-photo-title">
       <div class="study-dialog-bar">
-        <div><p id="study-photo-title"></p><p id="study-photo-credit"></p></div>
+        <div>
+          <p id="study-photo-title" aria-live="polite"></p>
+          <p class="study-credits">
+            <span id="study-photo-credit"></span>
+            <a id="study-photo-source" target="_blank" rel="noopener noreferrer">图源 ↗</a>
+            <a id="study-photo-license" target="_blank" rel="noopener noreferrer" hidden>CC BY-SA 4.0 · 已缩放压缩</a>
+            <a id="study-photo-file" target="_blank" rel="noopener noreferrer">单独打开大图 ↗</a>
+          </p>
+        </div>
         <button type="button" id="study-photo-close" autofocus>关闭 ×</button>
       </div>
       <img id="study-photo-img" alt="" />
       <div class="study-dialog-foot">
-        <a id="study-photo-source" target="_blank" rel="noopener noreferrer">图源 ↗</a>
-        <a id="study-photo-file" target="_blank" rel="noopener noreferrer">单独打开大图 ↗</a>
+        <div class="study-paging">
+          <button type="button" id="study-prev" aria-label="上一张">←</button>
+          <span id="study-photo-count"></span>
+          <button type="button" id="study-next" aria-label="下一张">→</button>
+        </div>
+        <a id="study-similar">找相似案例 →</a>
+        <div id="study-photo-actions" data-study-actions=""></div>
+        <a id="study-take" href="/site/" hidden>带到我的场地 →</a>
       </div>
     </dialog>
   </article>
 </BaseLayout>
 
-<script>
-  const viewer = document.querySelector<HTMLDialogElement>('#study-photo-viewer');
-  const photo = document.querySelector<HTMLImageElement>('#study-photo-img');
-  const title = document.querySelector('#study-photo-title');
-  const credit = document.querySelector('#study-photo-credit');
-  const source = document.querySelector<HTMLAnchorElement>('#study-photo-source');
-  const file = document.querySelector<HTMLAnchorElement>('#study-photo-file');
-  if (viewer && photo && title && credit && source && file && typeof viewer.showModal === 'function') {
-    document.querySelectorAll<HTMLAnchorElement>('[data-study-image]').forEach(link => {
-      link.addEventListener('click', event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        photo.src = link.href;
-        photo.alt = link.dataset.title ?? '';
-        title.textContent = photo.alt;
-        credit.textContent = link.dataset.credit ?? '';
-        source.href = link.dataset.source ?? link.href;
-        file.href = link.href;
-        viewer.showModal();
-      });
-    });
-    viewer.querySelector('#study-photo-close')?.addEventListener('click', () => viewer.close());
-    viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
-  }
-</script>
+<script src="../scripts/atlas/article.js"></script>
 
 <style>
   .study { max-width: 1030px; padding-top: clamp(1.5rem, 4vw, 3.5rem); padding-bottom: 4rem; }
-  .study-back { font-size: .9rem; }
+  .study-nav, .study-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem 1rem; }
+  .study-nav, .study-jump { font-size: .9rem; }
+  .study-nav a, .study-jump { display: inline-block; padding: .4rem 0; border: 0; }
+  .study-jump { color: var(--study-accent); margin-top: .7rem; font-weight: 500; }
   .study-heading { margin: 1.8rem 0 1.5rem; }
   .study-kicker { font-size: .8rem; font-weight: 600; color: var(--study-accent); letter-spacing: .08em; }
   .study-kicker span { display: block; margin-top: .25rem; letter-spacing: .14em; }
@@ -114,7 +151,8 @@ const { study } = Astro.props;
   .study-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem 1.3rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
   .study-facts dt { font-size: .8rem; color: var(--study-accent); font-weight: 600; }
   .study-facts dd { margin: .2rem 0 0; }
-  .study-section { margin-top: clamp(2.7rem, 6vw, 5rem); }
+  .study-section { margin-top: clamp(2.7rem, 6vw, 5rem); scroll-margin-top: 6rem; }
+  .study-row h2 { margin-bottom: .35rem; }
   .study-text { max-width: 48rem; line-height: 1.8; margin: .6rem 0 1.3rem; }
   .study-pair, .study-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin-top: 1.1rem; }
   .study-gallery { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.55rem 1rem; }
@@ -126,16 +164,83 @@ const { study } = Astro.props;
   .study-aside a { display: inline-block; margin-top: .55rem; }
   .study-sources { padding-left: 1.25rem; margin: .5rem 0; }
   .study-sources li { margin: .25rem 0; }
-  .study-dialog { background: #201f1c; color: #fff; width: max-content; max-width: 96vw; max-height: 94dvh; padding: 0; margin: auto; border: 1px solid #595652; border-radius: 5px; }
-  .study-dialog::backdrop { background: rgba(13,12,11,.82); }
-  .study-dialog-bar, .study-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .55rem .8rem; font-size: .86rem; }
+  .study :global([data-study-actions]) { display: flex; align-items: center; gap: .4rem; }
+  .study button { font-family: inherit; cursor: pointer; }
+  .study-control, .study-paging button, #study-photo-close {
+    display: inline-flex; align-items: center; justify-content: center; gap: .3rem; white-space: nowrap;
+    padding: .4rem .68rem; min-height: 37px; font-size: .82rem; line-height: 1.4;
+    border-radius: 8px; border: 1px solid #dddfd9; color: #38413d; background: #fff;
+  }
+  .study-control:disabled { opacity: .6; cursor: wait; }
+  .study-control:not(:disabled):hover, .study-control[aria-pressed="true"] {
+    color: #9e3927; background: #fcf0eb; border-color: #dbb3a8;
+  }
+  .study-control[aria-pressed="true"][data-study-toggle="saved"] svg { fill: currentColor; }
+  .study-control[aria-pressed="false"] .check, .study-control[aria-pressed="true"] .add { display: none; }
+  .study:has(#study-tray:not([hidden])) { padding-bottom: 9rem; }
+  #study-tray:not([hidden]) {
+    position: fixed; z-index: 110; left: 50%; transform: translateX(-50%); bottom: max(1rem, env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 1rem; padding: .7rem .8rem .7rem 1.2rem;
+    max-width: calc(100vw - 1.5rem); width: max-content; border-radius: 16px; color: #fff; background: #272d28;
+    font-size: .86rem; white-space: nowrap; box-shadow: 0 8px 24px #22261f33;
+  }
+  #study-tray a, #study-clear { font-size: inherit; padding: .55rem .75rem; border: 0; }
+  #study-tray a { border-radius: 9px; background: #fafaf7; color: #252b28; }
+  #study-tray a:hover { background: #f6e3dc; }
+  #study-clear { background: none; color: #ecefe8; }
+  #study-clear:hover { color: #ffb6a3; }
+  #study-picks { display: flex; gap: .55rem; }
+  #study-picks :global(button) {
+    width: 48px; height: 44px; position: relative; border-radius: 6px; background: #49514c; border: 0; color: white;
+  }
+  #study-picks :global(img) { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+  #study-picks :global(span) { position: absolute; inset: auto 0 0; background: #101714b8; border-radius: 0 0 5px 5px; font-size: 11px; }
+  #study-picks :global(button)::after {
+    content: '×'; position: absolute; top: -5px; right: -5px; width: 19px; height: 19px;
+    font: 16px/18px var(--font-sans); border-radius: 50%; background: white; color: #222;
+  }
+  #study-feedback:not(:empty) {
+    position: fixed; z-index: 120; left: 50%; transform: translateX(-50%); top: max(5.4rem, env(safe-area-inset-top));
+    width: max-content; max-width: 90vw; text-align: center; padding: .65rem 1rem; pointer-events: none;
+    border-radius: 10px; background: #232a26; color: white; box-shadow: 0 5px 16px #1112; font-size: .88rem;
+  }
+  :global(body:has(#study-photo-viewer[open])) { overflow: hidden; }
+  .study-dialog[open] {
+    display: flex; flex-direction: column; width: 96vw; max-width: 1500px; height: 94vh; height: 94dvh; max-height: 100dvh;
+    background: #1f2321; color: white; padding: 0; margin: auto; border: 0; border-radius: 10px;
+  }
+  .study-dialog::backdrop { background: rgba(13,12,11,.86); }
+  .study-dialog-bar, .study-dialog-foot { display: flex; align-items: center; gap: .6rem 1.15rem; padding: .85rem 1.1rem; font-size: .86rem; }
+  .study-dialog-bar { justify-content: space-between; }
+  .study-dialog-foot { flex-wrap: wrap; }
   .study-dialog-bar p { margin: 0; }
-  #study-photo-credit { color: #ddd5ce; font-size: .75rem; }
-  #study-photo-close { cursor: pointer; white-space: nowrap; color: #fff; padding: .4rem .6rem; border: 1px solid #aca7a0; border-radius: 4px; background: none; }
-  #study-photo-img { display: block; max-width: 100%; max-height: 74dvh; object-fit: contain; margin: auto; }
-  .study-dialog-foot a { color: #fff; text-decoration: underline; }
+  .study-credits { display: flex; flex-wrap: wrap; gap: .1rem .8rem; color: #d0d5d1; font-size: .76rem; }
+  .study-dialog a { color: white; border: 0; text-decoration: underline; text-underline-offset: .2rem; }
+  .study-dialog a:hover { color: #facfc5; }
+  #study-photo-img { display: block; width: 100%; height: 0; min-height: 120px; flex: 1 1 auto; object-fit: contain; background: #141614; }
+  .study-paging { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-variant-numeric: tabular-nums; }
+  .study-paging button, #study-photo-close { background: transparent; color: white; border-color: #737a74; }
+  .study-paging button { font-size: 1.05rem; width: 39px; }
+  .study-paging button:hover, #study-photo-close:hover { background: #404843; }
+  @media (max-width: 720px) {
+    .study-control { min-height: 40px; }
+    .study-dialog[open] { width: 100vw; max-width: 100vw; height: 100dvh; border-radius: 0; }
+    .study-dialog-bar { align-items: flex-start; padding: max(.8rem,env(safe-area-inset-top)) .8rem .8rem; }
+    .study-dialog-foot { justify-content: space-between; padding: .75rem .8rem max(.75rem,env(safe-area-inset-bottom)); gap: .65rem .5rem; }
+    .study-dialog-foot a { font-size: .79rem; }
+    .study-paging { gap: .4rem; }
+    .study-credits { font-size: .7rem; gap: .1rem .55rem; }
+    #study-tray:not([hidden]) { display: grid; grid-template-columns: auto auto 1fr; padding: .55rem .8rem; gap: .45rem .7rem; font-size: .78rem; }
+    #study-tray a { justify-self: end; }
+    #study-clear { padding-inline: .2rem; }
+    #study-picks { grid-area: 2 / 1 / 3 / -1; }
+    .study:has(#study-tray:not([hidden])) { padding-bottom: 11rem; }
+  }
   @media (max-width: 600px) {
     .study-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .study-facts, .study-pair { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .study :global([data-study-actions]), #study-tray:not([hidden]), #study-feedback, .study-nav, .study-jump { display: none; }
   }
 </style>

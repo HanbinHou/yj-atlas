@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="会员中心" description="咏迹书库会员中心">
+<BaseLayout title="会员中心" description="YJ Atlas 会员中心">
   <div class="container member-page">
     <p class="member-kicker">MEMBER</p>
     <h1>会员中心</h1>
@@ -23,9 +23,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <div><dt>昵称</dt><dd id="p-name"></dd></div>
         <div><dt>注册时间</dt><dd id="p-created"></dd></div>
       </dl>
-      <p class="profile-hint">会员可获取书库中已上架书籍的下载链接。当前已上架书籍会标注「可下载」。</p>
+      <p class="profile-hint">场地、收藏和讨论单保存在当前浏览器。会员也可以获取书库中已上架书籍的下载链接。</p>
       <div class="member-actions">
-        <a class="m-btn solid" href="/library/">浏览书库</a>
+        <a class="m-btn solid" href="/site/">我的场地</a><a class="m-btn" href="/library/">浏览书库</a>
         <button class="m-btn" id="logout-btn">退出登录</button>
       </div>
     </div>

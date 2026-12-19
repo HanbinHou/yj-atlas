@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { renewalTopics } from '../../data/renewal-topics';
+const sections = [
+ ['/cases/', '建筑案例档案', '按建筑类型、地区、设计团队浏览原有案例。'],
+ ['/materials/', '材料手册', '查找材料特性、用途和应用实例。'],
+ ['/books/', '阅读书目', '按主题选书，了解著作和作者。'],
+ ['/library/', '书库', '查阅书库目录，登录后获取已上架书籍。'],
+];
+---
+<BaseLayout title="资料库" description="查找 YJ Atlas 的场地专题、建筑案例档案、材料手册、阅读书目与书库。">
+  <div class="container resources">
+    <h1>资料库</h1>
+    <form action="/search/" role="search"><input name="q" type="search" placeholder="搜索案例、材料或书目" aria-label="搜索案例、材料或书目" required/><button>搜索</button></form>
+    <section><h2>场地专题</h2><div class="links">
+      {renewalTopics.map(t=><a href={'/topics/'+t.id+'/'}><b>{t.label} ↗</b><span>{t.title}</span></a>)}
+    </div></section>
+    <section><h2>查阅资料</h2><div class="links">
+      {sections.map(([url,label,summary])=><a href={url}><b>{label} ↗</b><span>{summary}</span></a>)}
+    </div></section>
+    <div class="help"><a href="/">找城市更新参考 →</a><a href="/contact/">联系 Atlas →</a></div>
+  </div>
+</BaseLayout>
+<style>
+.resources{max-width:1040px;padding-top:clamp(30px,5vw,66px);padding-bottom:95px}h1{font-size:clamp(30px,4vw,40px);font-weight:650}
+form{margin:1.6rem 0;display:flex;gap:8px}input,button{font:inherit;padding:12px 18px;border:1px solid var(--color-border);border-radius:10px}input{width:100%;min-width:0}button{background:#a43b29;color:#fff;white-space:nowrap;cursor:pointer}
+section{margin:2.6rem 0}h2{font-size:1.1rem;font-weight:600;padding-bottom:15px;border-bottom:1px solid var(--color-border)}.links{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}
+.links a{display:grid;gap:.3rem;padding:1.35rem 0;border-bottom:1px solid var(--color-border)}b{font-size:1.14rem;font-weight:550}span{font-size:.93rem;color:#636964}.help{display:flex;gap:1.4rem;color:#7b392b}
+@media(max-width:650px){.links{grid-template-columns:1fr}.resources{padding-inline:18px}}
+</style>

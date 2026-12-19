@@ -43,6 +43,6 @@ const fullTitle = title ? `${title} — YJ Atlas` : 'YJ Atlas — 咏迹探所';
     <slot />
   </main>
   <Footer />
-  <AgentWidget />
+  {!/^\/cases\/(?:columbia-circle|caoyang-centennial-park)\/?$/.test(canonical.pathname) && <AgentWidget />}
 </body>
 </html>

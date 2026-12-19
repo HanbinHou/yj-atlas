@@ -1,28 +1,36 @@
 ---
-const { image, variant = 'body' } = Astro.props;
+const { image, variant = 'body', anchor = variant !== 'thumb' } = Astro.props;
 ---
 
-<figure class:list={['study-figure', variant === 'thumb' && 'study-thumb', image.diagram && 'study-diagram']} id={variant !== 'thumb' ? `figure-${image.id}` : undefined}>
-  <a href={image.large} class="study-image-link" data-study-image
+<figure class:list={['study-figure', variant === 'thumb' && 'study-thumb', image.diagram && 'study-diagram']} id={anchor ? `figure-${image.id}` : undefined}>
+  <a href={image.large} class="study-image-link" data-study-image={image.id} data-license={image.license || undefined}
     data-title={`${image.id} · ${image.title}`} data-credit={image.credit} data-source={image.source}
     aria-label={`查看大图 · ${image.title}`}>
     <img src={variant === 'thumb' ? image.thumb : image.body} alt={image.title} width={image.width} height={image.height}
       loading={variant === 'hero' ? 'eager' : 'lazy'} fetchpriority={variant === 'hero' ? 'high' : undefined} decoding="async" />
   </a>
   <figcaption>
-    <span><b>{image.id}</b> {image.title}</span>
-    <span class="figure-credit">{image.credit} · <a href={image.source} target="_blank" rel="noopener noreferrer">图源 ↗</a>{image.license && <> · <a href={image.license} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · 已缩放压缩</>}</span>
+    <span class="figure-info"><b>{image.id}</b> {image.title}
+      <span class="figure-credit">{image.credit} · <a href={image.source} target="_blank" rel="noopener noreferrer">图源 ↗</a>{image.license && <> · <a href={image.license} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · 已缩放压缩</>}</span>
+    </span>
+    <div data-study-actions={image.id}></div>
   </figcaption>
 </figure>
 
 <style>
-  .study-figure { min-width: 0; margin: 0; }
-  .study-image-link { display: block; cursor: zoom-in; background: var(--color-bg, #f5f1eb); }
+  .study-figure { min-width: 0; margin: 0; scroll-margin-top: 6rem; }
+  .study-image-link { display: block; cursor: zoom-in; background: var(--color-bg, #f5f1eb); border: 0; }
   .study-image-link img { display: block; width: 100%; height: auto; }
   .study-thumb img { aspect-ratio: 4/3; object-fit: cover; }
   .study-diagram.study-thumb img { object-fit: contain; background: #fff; }
-  figcaption { margin: .45rem 0 0; font-size: .82rem; color: var(--color-text-secondary); line-height: 1.55; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; margin: .6rem 0 0; font-size: .82rem; color: var(--color-text-secondary); line-height: 1.55; }
+  .figure-info { flex: 1 1 13rem; overflow-wrap: anywhere; }
+  .study-thumb figcaption { display: grid; }
   figcaption b { color: var(--study-accent, #805049); margin-right: .25em; }
   .figure-credit { display: block; font-size: .75rem; }
   .figure-credit a { text-decoration: underline; text-underline-offset: .15em; }
+  @media (max-width: 680px) {
+    .study-thumb [data-study-actions] :global(button) { width: 40px; padding: 0; justify-content: center; }
+    .study-thumb [data-study-actions] :global(button span) { display: none; }
+  }
 </style>

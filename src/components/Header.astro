@@ -1,22 +1,31 @@
 ---
-const currentPath = Astro.url.pathname;
+const current = Astro.url.pathname;
+const find = /^\/(?:cases\/(?:columbia-circle|caoyang-centennial-park)|topics\/)/.test(current);
 ---
-
 <header class="site-header">
-  <div class="header-inner">
-    <a href="/" class="site-title"><img src="/brand-yj-seal.png" width="29" height="29" alt="" />YJ Atlas</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="/#renewal-topics" class={currentPath === '/' || currentPath.startsWith('/topics/') || currentPath.startsWith('/search') ? 'active' : ''}>找参考</a>
-      <a href="/cases/" class={currentPath.startsWith('/cases') ? 'active' : ''}>案例库</a>
-      <a href="/materials/" class={currentPath.startsWith('/materials') ? 'active' : ''}>材料</a>
-      <a href="/library/" class={currentPath.startsWith('/library') || currentPath.startsWith('/books') ? 'active' : ''}>书库</a>
-      <a href="/contact/" class={currentPath.startsWith('/contact') ? 'active' : ''}>联系我</a>
-    </nav>
-  </div>
+ <div class="header-inner">
+   <a href="/" class="site-title"><img src="/brand-yj-seal.png" width="29" height="29" alt="" />YJ Atlas</a>
+   <nav class="site-nav" aria-label="主导航">
+     <a href="/" class={find ? 'active' : ''}>找参考</a>
+     <a href="/site/">我的场地</a>
+     <a href="/resources/" class={!find && !current.startsWith('/account/') ? 'active' : ''}>资料库</a>
+     <a href="https://yongji.yjatlas.com/" target="_blank" rel="noopener noreferrer">咏迹探所 ↗</a>
+   </nav>
+   <a class="account-link" href="/account/">我的账号</a>
+ </div>
 </header>
-
 <style>
-  .site-title { display: inline-flex; align-items: center; gap: .42rem; white-space: nowrap; }
-  .site-title img { flex: none; width: 29px; height: 29px; }
-  @media (max-width: 700px) { .header-inner { flex-wrap: wrap; gap: .45rem; } .site-nav { flex-wrap: wrap; gap: .25rem .8rem; } }
+ .header-inner{max-width:1440px;padding:.85rem 4.5vw;gap:1rem}
+ .site-title{display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap;font-weight:700;font-family:var(--font-sans)}
+ .site-title img{flex:none;width:29px;height:29px}
+ .site-nav{gap:clamp(1rem,2.4vw,2.4rem)}
+ .site-nav a{font-size:15px;letter-spacing:0;white-space:nowrap}
+ .site-nav .active{border-bottom:2px solid #ae3e2b}
+ .account-link{font-size:.85rem;white-space:nowrap;border:0}
+ @media(max-width:760px){
+  .header-inner{flex-wrap:wrap;gap:.55rem;padding:10px 16px 0}
+  .site-nav{order:3;width:100%;gap:clamp(.6rem,4vw,1.3rem);justify-content:flex-start;overflow:auto}
+  .site-nav a{font-size:14px;padding:4px 0 10px}
+  .site-nav a:last-child{font-size:12px;margin-left:auto}
+ }
 </style>

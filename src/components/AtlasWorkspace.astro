@@ -1,0 +1,79 @@
+---
+import '../styles/atlas-workspace.css';
+import cases from '../data/illustrated-cases.json';
+
+const siteView = Astro.url.pathname.startsWith('/site');
+const title = siteView ? '我的场地 — YJ Atlas' : '找参考 · 城市更新案例与 AI 场地助手 — YJ Atlas';
+const description = siteView ? '用选中的案例、图片与图纸和 AI 讨论场地条件，整理项目讨论单。' : 'YJ Atlas 是咏迹探所维护的存量空间更新案例库。业主和公共项目团队可以用 AI 查找资产盘活与公共空间更新案例，收藏参考，讨论自己的场地。';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="referrer" content="strict-origin-when-cross-origin"/>
+  <title>{title}</title>
+  <meta name="description" content={description}/>
+  {siteView ? <meta name="robots" content="noindex, follow"/> : <link rel="canonical" href={canonical}/>}
+  <meta name="baidu-site-verification" content="codeva-tpp5NKO49O"/>
+  <meta property="og:title" content={title}/><meta property="og:type" content="website"/>
+  <meta property="og:description" content={description}/><meta property="og:url" content={canonical}/>
+  <meta property="og:image" content={new URL('/brand-yj-seal.png',Astro.site).href}/>
+  <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-seal.png?v=3"/>
+</head>
+<body>
+<header id="top"><div class="topinner">
+  <a class="brand" href="/"><img src="/brand-yj-seal.png" alt=""/> YJ Atlas</a>
+  <nav aria-label="主导航"><a class="nav" href="/">找参考</a><a class="nav" href="/site/">我的场地</a><a class="nav" href="/resources/">资料库</a><a href="https://yongji.yjatlas.com/" class="nav studioOut" target="_blank" rel="noopener noreferrer">咏迹探所 ↗</a></nav>
+  <div class="row acct"><a href="/account/login/?next=/site/" class="solid login">登录</a></div>
+</div></header>
+<div id="warn" hidden>暂时无法保存场地记录。请在离开前备份讨论单，或刷新重试。</div>
+<main id="studio" hidden><section id="workspace">
+<div id="desk">
+<div class="chathead" id="chatH"></div>
+<div id="thread" tabindex="0" aria-label="场地对话"></div>
+<div id="write"><div class="compose">
+<div id="quoteList"></div>
+<textarea id="ask" rows="1" name="question" aria-label="与场地助手对话" maxlength="1200" placeholder="说说你手里的场地，或者选一张图问我…"></textarea>
+<div class="between"><div class="row" id="leftBtns"></div><div class="row" id="rightBtns"></div></div>
+</div><div id="notice"></div></div></div>
+<aside id="side"></aside></section></main>
+<main id="discoverPage">
+  <div class="findWrap" id="renewal-topics">
+    {siteView ? <section class="exploreHero"><div class="searchMain"><h1>我的场地</h1><p>正在加载场地助手…</p></div></section> :
+      <>
+        <section class="exploreHero">
+          <div class="searchMain">
+            <h1>想找什么样的空间？</h1>
+            <div id="findbox">
+              <input id="earlyQuery" aria-label="找参考" type="search" maxlength="350" autocomplete="off" placeholder="试试「老厂区还在生产，想先开放一部分」"/>
+              <button type="button" class="solid aiFind" disabled>AI 找参考</button>
+            </div>
+            <div class="starterRow"><a href="/topics/asset-reuse/">资产盘活</a><a href="/topics/public-space/">公共空间</a></div>
+          </div>
+        </section>
+        <div class="findBar between"><h2>参考案例</h2></div>
+        <div class="projects">
+          {cases.map(c=><article class="bigCard">
+            <div class="caseCover"><a class="coverOpen" href={c.path}><img src={c.hero.body} alt={c.hero.title} width={c.hero.width} height={c.hero.height}/></a><span class="badge">{c.track}</span></div>
+            <div class="caseLine"><a class="caseName" href={c.path}><b>{c.name}</b></a></div>
+            <p>{c.heading}</p><div class="caseMeta">{c.facts[0][1]}　/　{c.hero.credit}</div>
+          </article>)}
+        </div>
+      </>}
+    <noscript><p>请启用 JavaScript 使用场地助手和收藏。可以直接阅读案例或访问<a href="/resources/">资料库</a>。</p></noscript>
+  </div>
+</main><div id="basket" hidden></div>
+<dialog id="pop" aria-labelledby="popTitle"></dialog>
+<dialog id="light" aria-label="放大查看参考图"></dialog>
+<dialog id="formModal" aria-labelledby="formTitle"></dialog>
+<div id="toast" hidden role="status"></div>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+  import '../scripts/atlas/workspace.js';
+</script>
+</body></html>

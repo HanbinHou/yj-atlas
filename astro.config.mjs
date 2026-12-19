@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   integrations: [mdx(), sitemap({
-    filter: url => !/^\/(account|search|404)(?:\/|\.|$)/.test(new URL(url).pathname),
+    filter: url => !/^\/(account|site|search|404)(?:\/|\.|$)/.test(new URL(url).pathname),
   })],
   site: 'https://yjatlas.com',
   build: {

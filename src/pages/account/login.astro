@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-const next = Astro.url.searchParams.get('next') || '/library/';
+const next = '/site/';
 ---
 
-<BaseLayout title="登录" description="登录咏迹书库会员账号">
+<BaseLayout title="登录" description="登录 YJ Atlas，进入我的场地或访问书库">
   <div class="container auth-page">
     <div class="auth-card">
       <p class="auth-kicker">MEMBER SIGN IN</p>
       <h1>登录</h1>
-      <p class="auth-sub">登录后可获取书库中已上架书籍的下载链接。</p>
+      <p class="auth-sub">登录后可使用场地工作台和书库。</p>
 
       <form id="auth-form" novalidate>
         <label>
@@ -24,7 +24,7 @@ const next = Astro.url.searchParams.get('next') || '/library/';
       </form>
 
       <p class="auth-alt">还没有账号？<a href={`/account/register/?next=${encodeURIComponent(next)}`}>注册会员</a></p>
-      <p class="auth-note">本会员系统仅用于书库下载权限管理，不收取任何费用。</p>
+      <p class="auth-note">登录免费。场地、收藏与讨论记录保存在当前浏览器。</p>
     </div>
   </div>
 </BaseLayout>
@@ -33,7 +33,10 @@ const next = Astro.url.searchParams.get('next') || '/library/';
   const form = document.getElementById('auth-form');
   const errorEl = document.getElementById('form-error');
   const btn = document.getElementById('submit-btn');
-  const next = new URLSearchParams(location.search).get('next') || '/library/';
+  const target = new URLSearchParams(location.search).get('next') || '/site/';
+  const next = /^\/(?:site\/|library\/[a-zA-Z0-9%_./-]*|account\/)?$/.test(target) ? target : '/site/';
+  const other = document.querySelector<HTMLAnchorElement>('.auth-alt a');
+  if (other) other.href = '/account/register/?next=' + encodeURIComponent(next);
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -55,7 +58,7 @@ const next = Astro.url.searchParams.get('next') || '/library/';
         btn.textContent = '登录';
         return;
       }
-      location.href = next.startsWith('/') ? next : '/library/';
+      location.assign(next);
     } catch {
       errorEl.textContent = '网络异常，请稍后重试';
       errorEl.hidden = false;
