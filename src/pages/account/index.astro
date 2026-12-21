@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhoneAuth from '../../components/PhoneAuth.astro';
 ---
 
 <BaseLayout title="会员中心" description="YJ Atlas 会员中心">
@@ -23,38 +24,58 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <div><dt>昵称</dt><dd id="p-name"></dd></div>
         <div><dt>注册时间</dt><dd id="p-created"></dd></div>
       </dl>
-      <p class="profile-hint">场地、收藏和讨论单保存在当前浏览器。会员也可以获取书库中已上架书籍的下载链接。</p>
+      <p class="profile-hint">场地名称、说明、收藏的案例和图片可跨设备同步。聊天、草稿、讨论笔记和现场照片只保存在当前浏览器。</p>
       <div class="member-actions">
         <a class="m-btn solid" href="/site/">我的场地</a><a class="m-btn" href="/library/">浏览书库</a>
         <button class="m-btn" id="logout-btn">退出登录</button>
       </div>
+      <p id="logout-error" role="alert" hidden></p>
+      <section class="phone-bind">
+        <h2>手机号登录</h2>
+        <PhoneAuth intent="bind" />
+      </section>
     </div>
   </div>
 </BaseLayout>
 
 <script>
-  const loading = document.getElementById('member-loading');
-  const guest = document.getElementById('member-guest');
-  const profile = document.getElementById('member-profile');
+  const loading = document.getElementById('member-loading')!;
+  const guest = document.getElementById('member-guest')!;
+  const profile = document.getElementById('member-profile')!;
 
-  fetch('/api/auth/me').then((r) => r.json()).then((data) => {
+  fetch('/api/auth/me', { cache:'no-store', signal:AbortSignal.timeout(8000) }).then((r) => {
+    if (!r.ok) throw Error();
+    return r.json();
+  }).then((data) => {
     loading.hidden = true;
     if (!data.user) {
       guest.hidden = false;
       return;
     }
     profile.hidden = false;
-    document.getElementById('p-email').textContent = data.user.email;
-    document.getElementById('p-name').textContent = data.user.name || '—';
-    document.getElementById('p-created').textContent = (data.user.createdAt || '').slice(0, 10) || '—';
+    document.getElementById('p-email')!.textContent = data.user.email || '未绑定邮箱';
+    document.getElementById('p-name')!.textContent = data.user.name || (data.user.email ? '—' : '手机用户');
+    document.getElementById('p-created')!.textContent = (data.user.createdAt || '').slice(0, 10) || '—';
   }).catch(() => {
     loading.textContent = '加载失败，请刷新重试';
   });
 
-  document.getElementById('logout-btn')?.addEventListener('click', async () => {
-    await fetch('/api/auth/logout');
-    location.href = '/library/';
+  const logout = document.querySelector<HTMLButtonElement>('#logout-btn')!;
+  const errorEl = document.getElementById('logout-error')!;
+  logout.addEventListener('click', async () => {
+    logout.disabled = true;
+    errorEl.hidden = true;
+    try {
+      const response = await fetch('/api/auth/logout', { method:'POST', signal:AbortSignal.timeout(10000) });
+      if (!response.ok || !(await response.json()).ok) throw Error();
+      location.replace('/account/');
+    } catch {
+      logout.disabled = false;
+      errorEl.textContent = '未能确认退出结果，请检查连接后重试。';
+      errorEl.hidden = false;
+    }
   });
+  window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 </script>
 
 <style>
@@ -64,10 +85,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   .member-card { border: 1px solid var(--color-border); background: var(--color-surface); padding: var(--space-lg); font-size: 0.9rem; }
   .profile-list { display: grid; gap: var(--space-md); margin: 0 0 var(--space-lg); }
   .profile-list div { display: flex; gap: var(--space-md); border-bottom: 1px dashed var(--color-border); padding-bottom: var(--space-sm); }
-  .profile-list dt { width: 90px; color: var(--color-text-muted); font-size: 0.8rem; }
-  .profile-list dd { margin: 0; }
+  .profile-list dt { flex: 0 0 5rem; color: var(--color-text-secondary); font-size: 0.8rem; }
+  .profile-list dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   .profile-hint { font-size: 0.82rem; color: var(--color-text-secondary); }
-  .member-actions { display: flex; gap: var(--space-sm); margin-top: var(--space-md); }
+  .member-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
+  .phone-bind { margin-top: 1.5rem; padding-top: 1.3rem; border-top: 1px solid var(--color-border); }
+  .phone-bind h2 { font-size: 1rem; font-weight: 500; margin-bottom: .5rem; }
+  #logout-error { color: #9d3929; font-size: .85rem; margin-top: .5rem; }
+  @media (max-width: 580px) { .member-page { padding: 1.25rem .9rem; } .member-card { padding: 1rem; } }
   .m-btn { padding: 0.45rem 1rem; font-size: 0.83rem; border: 1px solid var(--color-border); background: transparent; color: var(--color-text); text-decoration: none; cursor: pointer; }
   .m-btn:hover { border-color: var(--color-accent); color: var(--color-accent-dark); }
   .m-btn.solid { background: var(--color-text); color: #fff; border-color: var(--color-text); }

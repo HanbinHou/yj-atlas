@@ -144,10 +144,13 @@ viewer.addEventListener('click', event => {
 });
 
 async function refresh() {
+  ws?.dispose();
   ws = null;
   render();
   try {
-    ws = await openWorkspace();
+    ws = await openWorkspace(Object.keys(refs));
+    ws.observe(render);
+    if(ws.offline)notify('暂时无法确认登录状态，正在使用访客空间。');
     render();
   } catch {
     notify('暂时无法读取我的场地，仍可浏览图文。');

@@ -129,3 +129,9 @@ export function validEmail(email) {
 export function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
+
+// Reserved non-deliverable identifiers keep the existing member IDs and D1
+// constraints intact for phone-only accounts. Never expose them as addresses.
+export function phoneOnly(email) {
+  return normalizeEmail(email).endsWith('@phone.invalid');
+}

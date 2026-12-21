@@ -1,0 +1,17 @@
+.atlasCloudAlert:not([hidden]){position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:110;background:#fff5ee;color:#842d20;display:flex;gap:14px;align-items:center;border:1px solid #e8cdbc;border-radius:12px;padding:9px 14px;box-shadow:0 4px 18px #291b1414;font-size:13px;width:max-content;max-width:92vw}
+.atlasCloudAlert button{color:inherit;background:transparent;font-weight:600;text-decoration:underline;border:none;white-space:nowrap;cursor:pointer;padding:4px}
+[data-cloud-status]{display:block;color:#646b63;font-size:12px;margin:4px 0 0}
+.atlasCloudDialog{box-sizing:border-box;margin:auto;width:min(440px,94vw);border-radius:18px;max-height:88dvh;overflow:auto;padding:24px;border:0;background:white;color:#242720;box-shadow:0 16px 56px #21292324;font:15px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.atlasCloudDialog[open]{display:block}
+.atlasCloudDialog::backdrop{background:#26282459;backdrop-filter:blur(3px)}
+.atlasCloudDialog h2{font-size:21px;margin:0 0 12px}
+.atlasCloudDialog p{color:#666c64;margin:8px 0 12px;white-space:pre-line;overflow-wrap:anywhere}
+.atlasCloudDialog label{display:flex;gap:10px;padding:12px;margin:10px 0;border:1px solid #e4e5dd;background:#fafaf6;border-radius:10px;align-items:baseline;font-size:14px;cursor:pointer}
+.atlasCloudDialog label:has(input:checked){border-color:#b94732;background:#fff9f5}
+.atlasCloudDialog label input{appearance:auto;width:auto;margin:0;flex:none;accent-color:#ae3e2b}
+.atlasCloudDialog label b,.atlasCloudDialog b{display:block;overflow-wrap:anywhere}
+.atlasCloudDialog label span span{white-space:pre-line;overflow-wrap:anywhere;color:#596057}
+.atlasCloudActions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.atlasCloudActions button{font:inherit;font-weight:600;background:#f4f4ef;border:0;color:inherit;cursor:pointer;padding:10px 16px;border-radius:10px}
+.atlasCloudActions button:last-child{background:#ae3e2b;color:white}
+@media print{.atlasCloudAlert,.atlasCloudDialog{display:none!important}}

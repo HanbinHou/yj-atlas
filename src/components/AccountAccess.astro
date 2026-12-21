@@ -1,0 +1,163 @@
+---
+import PhoneAuth from './PhoneAuth.astro';
+
+interface Props { register?: boolean }
+const { register = false } = Astro.props;
+const action = register ? 'register' : 'login';
+const other = register ? 'login' : 'register';
+---
+<div class="container auth-page">
+  <section class="auth-card" aria-labelledby="auth-title">
+    <p class="auth-kicker">{register ? 'CREATE ACCOUNT' : 'MEMBER SIGN IN'}</p>
+    <h1 id="auth-title">{register ? '注册会员' : '登录'}</h1>
+    <p class="auth-sub">换一台设备，继续查看我的场地和收藏。</p>
+
+    <div class="auth-methods" role="group" aria-label="选择账号方式">
+      <button type="button" id="email-tab" aria-controls="email-panel" aria-pressed="true">{register ? '邮箱注册' : '邮箱登录'}</button>
+      <button type="button" id="phone-tab" aria-controls="phone-panel" aria-pressed="false">{register ? '手机号注册' : '手机号登录'}</button>
+    </div>
+    <div id="email-panel">
+      <form id="auth-form" action={`/api/auth/${action}`} method="post">
+        <label>
+          <span>邮箱</span>
+          <input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" />
+        </label>
+        {register && <label>
+          <span>昵称（可选）</span>
+          <input type="text" name="name" autocomplete="nickname" maxlength="40" placeholder="怎么称呼你" />
+        </label>}
+        <label>
+          <span>密码</span>
+          <input type="password" name="password" autocomplete={register ? 'new-password' : 'current-password'} required minlength="8" maxlength="72" placeholder={register ? '8–72 位' : '请输入密码'} />
+        </label>
+        {register && <label>
+          <span>确认密码</span>
+          <input type="password" name="confirm" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="再输入一次" />
+        </label>}
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <button type="submit" class="submit" id="submit-btn">{register ? '注册并登录' : '登录'}</button>
+      </form>
+      <p class="auth-alt">
+        {register ? '已有账号？' : '还没有账号？'}
+        <a id="auth-switch" href={`/account/${other}/`}>{register ? '直接登录' : '注册会员'}</a>
+      </p>
+    </div>
+    <div id="phone-panel" hidden>
+      <PhoneAuth intent="login" />
+    </div>
+    <div class="auth-note">
+      <p>场地名称、说明、收藏的案例和图片可跨设备同步。聊天、草稿、笔记和现场照片仍在当前浏览器。</p>
+      <p id="library-terms" hidden={!register}>注册即表示同意仅将下载内容用于个人学习研究，不得商业传播或再次分发。</p>
+    </div>
+    <noscript>请启用 JavaScript 完成登录或注册。</noscript>
+  </section>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#auth-form')!;
+  const button = form.querySelector<HTMLButtonElement>('#submit-btn')!;
+  const errorEl = document.getElementById('form-error')!;
+  const other = document.querySelector<HTMLAnchorElement>('#auth-switch')!;
+  const registering = form.elements.namedItem('confirm') !== null;
+  const title = button.textContent;
+  const emailTab = document.querySelector<HTMLButtonElement>('#email-tab')!;
+  const phoneTab = document.querySelector<HTMLButtonElement>('#phone-tab')!;
+  const emailPanel = document.getElementById('email-panel')!;
+  const phonePanel = document.getElementById('phone-panel')!;
+  const params = new URLSearchParams(location.search);
+  const fallback = '/site/';
+  function destination() {
+    const raw = params.get('next') || fallback;
+    if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return fallback;
+    try {
+      const url = new URL(raw, location.origin);
+      if (url.origin !== location.origin || !/^\/(?:site\/?|account\/?|(?:library|cases|topics)(?:\/[^/]+)?\/?)?$/.test(url.pathname)) return fallback;
+      return url.pathname + url.search + url.hash;
+    } catch { return fallback; }
+  }
+  const next = destination();
+  other.search = '?next=' + encodeURIComponent(next);
+  const oldUserLogin = phonePanel.querySelector<HTMLAnchorElement>('[data-email-login]')!;
+  oldUserLogin.search = '?next=' + encodeURIComponent(next);
+  function selectPhone(on: boolean) {
+    if (button.disabled || phonePanel.querySelector('[aria-busy="true"]')) return;
+    emailPanel.hidden = on;
+    phonePanel.hidden = !on;
+    emailTab.setAttribute('aria-pressed', String(!on));
+    phoneTab.setAttribute('aria-pressed', String(on));
+    document.getElementById('library-terms')!.hidden = !registering && !on;
+  }
+  emailTab.addEventListener('click', () => selectPhone(false));
+  phoneTab.addEventListener('click', () => selectPhone(true));
+  if (!registering) oldUserLogin.addEventListener('click', (event) => {
+    event.preventDefault();
+    selectPhone(false);
+    form.querySelector<HTMLInputElement>('[name="email"]')!.focus();
+  });
+  if (params.get('method') === 'phone') selectPhone(true);
+  // Keep the workspace's sessionStorage handoff intact for both sign-in methods.
+  phonePanel.addEventListener('phone-verified', () => location.assign(next));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (button.disabled || emailPanel.hidden) return;
+    errorEl.hidden = true;
+    const fields = new FormData(form);
+    if (registering && fields.get('password') !== fields.get('confirm')) {
+      errorEl.textContent = '两次输入的密码不一致';
+      errorEl.hidden = false;
+      form.querySelector<HTMLInputElement>('[name="confirm"]')!.focus();
+      return;
+    }
+    button.disabled = true;
+    button.textContent = registering ? '注册中…' : '登录中…';
+    fields.delete('confirm');
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(fields)),
+        signal: AbortSignal.timeout(18000)
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        location.assign(next);
+        return;
+      }
+      errorEl.textContent = data.error || (registering ? '注册失败，请稍后重试' : '登录失败，请稍后重试');
+    } catch {
+      errorEl.textContent = '网络异常，请检查连接后重试';
+    }
+    errorEl.hidden = false;
+    button.disabled = false;
+    button.textContent = title;
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+  });
+</script>
+
+<style>
+  .auth-page { min-height: 70vh; display: flex; justify-content: center; align-items: flex-start; padding: clamp(1.25rem,5vw,4rem) 1rem; }
+  .auth-card { width: 100%; max-width: 444px; min-width: 0; border: 1px solid var(--color-border); background: var(--color-surface); padding: clamp(1.1rem,4vw,2rem); }
+  .auth-kicker { font-size: 0.68rem; letter-spacing: 0.18em; color: #9d3929; margin-bottom: var(--space-xs); }
+  h1 { font-family: var(--font-serif); font-size: 1.65rem; font-weight: 600; margin-bottom: var(--space-xs); }
+  .auth-sub { font-size: 0.88rem; color: var(--color-text-secondary); }
+  .auth-methods { display: flex; margin: 1rem 0 1.3rem; border-bottom: 1px solid var(--color-border); }
+  .auth-methods button { flex: 1; padding: .7rem 0; min-height: 44px; border: none; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: .92rem; color: var(--color-text-secondary); cursor: pointer; }
+  .auth-methods button[aria-pressed="true"] { color: var(--color-text); border-color: #ab3d29; font-weight: 600; }
+  form { display: grid; gap: var(--space-md); }
+  label { display: grid; gap: 0.35rem; min-width: 0; }
+  label span { font-size: 0.82rem; color: var(--color-text-secondary); }
+  input { padding: 0.55rem 0.7rem; min-height: 44px; width: 100%; min-width: 0; border: 1px solid var(--color-border); background: #fff; font-family: var(--font-sans); font-size: 1rem; }
+  input:focus { outline: 1px solid #ab3d29; outline-offset: -1px; }
+  .submit { margin-top: var(--space-xs); min-height: 44px; padding: 0.6rem 1rem; border: none; background: var(--color-text); color: #fff; font-family: var(--font-sans); font-size: 0.94rem; cursor: pointer; }
+  .submit:hover { background: #9d3929; }
+  .submit:disabled { opacity: 0.6; cursor: default; }
+  .form-error { font-size: 0.83rem; color: #a33526; margin: 0; }
+  .auth-alt { margin-top: var(--space-md); font-size: 0.85rem; color: var(--color-text-secondary); }
+  .auth-alt a { color: #9d3929; }
+  .auth-note { margin-top: var(--space-md); padding-top: .65rem; border-top: 1px solid var(--color-border); font-size: 0.77rem; color: var(--color-text-secondary); }
+  .auth-note p { margin: 0; }
+  .auth-note p + p { margin-top: .5rem; }
+</style>

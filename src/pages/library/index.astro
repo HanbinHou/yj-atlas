@@ -99,10 +99,10 @@ const categories = [...new Set(books.map(b => b.category).filter(Boolean))].sort
 
   fetch('/api/auth/me').then(r => r.json()).then(data => {
     if (data.user) {
-      stateEl.textContent = `已登录：${data.user.email}`;
+      stateEl.textContent = `已登录 · ${data.user.email || '手机用户'}`;
       actionsEl.innerHTML = '<a class="btn btn-ghost" href="/account/">会员中心</a><button class="btn btn-ghost" id="logout-btn">退出</button>';
       document.getElementById('logout-btn')?.addEventListener('click', async () => {
-        await fetch('/api/auth/logout');
+        await fetch('/api/auth/logout', { method: 'POST' });
         location.reload();
       });
     } else {

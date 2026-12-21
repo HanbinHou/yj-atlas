@@ -5,12 +5,9 @@ import { atlasRank } from './rank.js';
 
 async function mount() {
 const cases=structuredClone(studies), images={}, seal='/brand-yj-seal.png';
-const ws=await openWorkspace(), S=ws.state;
 let clearing=false, timer;
 const idsForSite=()=>projectIds;
 const studyFor=id=>cases.find(c=>c.id===id);
-const currentKey=ws.key;
-const quota=createQuota(ws.member,()=>{compose();updateFind()});
 const $=s=>document.querySelector(s), out=$('#thread'), side=$('#side'), pop=$('#pop'), light=$('#light'), modal=$('#formModal'), input=$('#ask');
 const h=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={
@@ -44,6 +41,9 @@ cases.forEach(c=>{
  let part=c.sections.find(x=>x.images.some(t=>t.id===pic.id));
  db[pic.id]={...pic,pic:pic.id,case:id,project:c.name,note:pic.title+'。'+(part?part.copy:c.compare)};allPics.push(pic.id)}
 });
+const ws=await openWorkspace(Object.keys(db)), S=ws.state;
+const currentKey=ws.key;
+const quota=createQuota(ws.member,()=>{compose();updateFind()});
 const saved=id=>S.saved.includes(id), uniq=a=>[...new Set(a)],photo=(id,cl='')=>{let d=db[id],url=cl==='detailpic'&&d?.large?d.large:images[d?.pic];return url?'<img decoding="async" loading="lazy" class="'+cl+'" alt="'+h(d.title)+'" src="'+url+'">':'<span class="missing">图片不可用</span>'};
 function persist(){if(!clearing)$('#warn').hidden=ws.save()}
 let menu='lib', picType='all', libPage='all', busy=null, prevNote='', currentLight='', dialogState=null;
@@ -139,7 +139,7 @@ function drawSide(){
  if(!S.login||page!=='site'){side.innerHTML='';return}
  let y=side.querySelector('.sbody')?.scrollTop||0;
  side.innerHTML='<div class="siteTop"><div class="between"><h2>'+h(S.name)+'</h2><div class="row">'+B('editSite',ic('edit',16)+' 编辑','mini')+B('closeSide',ic('x',20),'iBtn smallOnly','','关闭资料')+'</div></div>'+
- (S.facts?'<p class="siteFacts">'+h(S.facts)+'</p>':B('editSite','补充场地情况 '+ic('plus',14),'mini addFact'))+'</div><div class="segRow">'+tabBtn('menu','参考库','lib',menu)+tabBtn('menu','我的收藏 '+S.saved.length,'saved',menu)+tabBtn('menu','讨论单 '+S.notes.length,'notes',menu)+'</div>'+
+ (S.facts?'<p class="siteFacts">'+h(S.facts)+'</p>':B('editSite','补充场地情况 '+ic('plus',14),'mini addFact'))+'<small data-cloud-status>'+h(ws.status())+'</small></div><div class="segRow">'+tabBtn('menu','参考库','lib',menu)+tabBtn('menu','我的收藏 '+S.saved.length,'saved',menu)+tabBtn('menu','讨论单 '+S.notes.length,'notes',menu)+'</div>'+
  '<div class="sbody">'+(menu==='notes'?'<p class="introHint">从对话中挑选准备带去开会的内容。</p>'+S.notes.map((n,i)=>B('editNote','<b>'+h(n.title)+'</b><p>'+h(n.body)+'</p>','noteCard',i)).join('')+B('addNote',ic('plus',16)+' 记一条想法','soft')+B('sheet',ic('file')+' 查看讨论单','solid w'):menu==='saved'?(S.saved.length?listView(S.saved):'<div class="nothing">'+ic('save',27)+'<b>还没有收藏</b><p>点图片上的书签，把它留在这块场地。</p>'+B('menu','浏览参考库','soft','lib')+'</div>'):
  '<div class="between category">'+['全部','现场与模型','图纸'].map((x,i)=>B('type',x,'filter'+(picType===['all','pic','plan'][i]?' on':''),['all','pic','plan'][i])).join('')+'</div>'+listView([...(picType==='all'?idsForSite():[]),...uniq(['C003','P005','P004','C001',...allPics]).filter(x=>db[x]&&(picType==='all'||(picType==='plan')===db[x].diagram))]))+'</div>';
  side.querySelector('.sbody').scrollTop=y
@@ -162,10 +162,11 @@ function view(id){
 
 function account(){
  if(!S.login){beginLogin();return}
- panel(modal,'我的账号','<p>'+h(ws.member.name||ws.member.email)+'</p><p>场地、收藏和讨论单保存在当前浏览器，暂不跨设备同步。</p><p><a href="/account/">会员中心 ↗</a></p><div class="dialogActions">'+B('clearCheck','清除本机记录','danger')+B('logout','退出登录','soft')+'</div>');
+ panel(modal,'我的账号','<p>'+h(ws.member.name||ws.member.email||'手机用户')+'</p><p>场地名称、情况、案例和案例内图片收藏会随账号同步。现场照片、对话和讨论单只保存在这台设备。</p><small data-cloud-status>'+h(ws.status())+'</small>'+
+ (ws.canImport()?B('importSite','合并本机资料','soft w'):'')+'<p><a href="/account/">会员中心 ↗</a></p><div class="dialogActions">'+B('clearCheck','清除本机记录','danger')+B('logout','退出登录','soft')+'</div>');
 }
 function settings(){
- panel(modal,'关于场地助手','<p>提问时，问题、近期对话、已确认的场地情况和引用资料的文字会发给 DeepSeek。回答只供前期讨论，具体条件需要到场核实。</p><p>找参考、我的场地和问一问共用 AI 额度，每天按北京时间 0 点重置。访客在同一公网 IP 下共享 2 轮，浏览和收藏案例不占额度。</p><p>案例照片和图纸按图注与正文参与讨论。你添加的现场照片只保存在当前浏览器，不会发送给模型。换设备不能自动同步。</p>'+B('clearCheck','清除本机记录','danger w'))
+ panel(modal,'关于场地助手','<p>提问时，问题、近期对话、已确认的场地情况和引用资料的文字会发给 DeepSeek。回答只供前期讨论，具体条件需要到场核实。</p><p>找参考、我的场地和问一问共用 AI 额度，每天按北京时间 0 点重置。访客在同一公网 IP 下共享 2 轮，浏览和收藏案例不占额度。</p><p>案例照片和图纸按图注与正文参与讨论。你添加的现场照片只保存在当前浏览器，不会发送给模型。登录后，场地名称与说明、公开案例及案例内图片和段落收藏会随账号同步。</p>'+B('clearCheck','清除本机记录','danger w'))
 }
 
 function siteForm(i){
@@ -314,14 +315,20 @@ document.addEventListener('click',async e=>{
  case 'upload':if(S.quotes.length>=4){notify('已选 4 条，请先移除一条');break}$('#file').click();break;
  case 'voice':toChat();notify('光标已放入输入框，按 Windows + H 可使用系统听写。');break;
  case 'login':if(!S.login)persist();account();break;
+ case 'importSite':modal.close();await ws.importLocal();break;
  case 'logout':{
-  try{const result=await fetch('/api/auth/logout',{cache:'no-store'});if(!result.ok)throw Error();location.reload()}
+  try{
+   if(!(await ws.flush())&&!window.confirm('还有改动没有同步。退出后，这些改动会留在本机，下次登录时重试。仍要退出吗？'))break;
+   const result=await fetch('/api/auth/logout',{method:'POST',cache:'no-store'});
+   if(!result.ok)throw Error();
+   ws.dispose();location.reload()
+  }
   catch{notify('退出失败，请稍后重试')}break
  }
 
- case 'clearCheck':panel(modal,'清空本机资料？','<p>会删除当前浏览器中的对话、场地信息、照片、收藏和讨论单，操作无法撤销。</p><div class="dialogActions">'+B('close','取消','soft')+B('wipe','确认清空','danger')+'</div>');break;
+ case 'clearCheck':panel(modal,'清空本机资料？','<p>会清除本机的对话、现场照片、讨论单和未同步改动。已同步的场地与收藏仍在账号里。此操作无法撤销。</p><div class="dialogActions">'+B('close','取消','soft')+B('wipe','确认清空','danger')+'</div>');break;
  case 'wipe':if(busy)stop();try{await io('clear')}catch{if(S.uploads.length){notify('照片未能清空，未删除记录');break}}
-  clearing=true;localStorage.removeItem(currentKey);location.reload();break;
+  clearing=true;ws.dispose();localStorage.removeItem(currentKey);location.reload();break;
  case 'mode':settings();break;
 
  case 'editSite':siteForm(id);break;
@@ -356,6 +363,13 @@ async function init(){
  refresh(false);renderPage(S.find.y||0);
  if(pending)$('#findInput')?.focus();
  if(ws.offline)notify('暂时无法确认登录状态，正在使用访客空间');
+ ws.observe(importPhotos=>{
+   if(importPhotos){location.reload();return}
+   bar();compose();drawSide();
+   if(page!=='site')updateFind();
+   else if(!S.messages.length)drawThread(false);
+ },()=>dialogOpen()||document.activeElement?.id==='findInput');
+
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 }
 
@@ -382,15 +396,6 @@ function initExplore(){
  explorer.addEventListener('scroll',()=>{if(page==='find'){
   S.find.y=explorer.scrollTop;clearTimeout(scrollTimer);scrollTimer=setTimeout(persist,180)
  }},{passive:true});
- // A different tab may have saved a photo while this workspace stayed open.
- window.addEventListener('storage',e=>{
-   if(e.key!==currentKey)return;
-   if(!e.newValue){clearing=true;location.reload();return}
-   const other=JSON.parse(e.newValue);
-   if(!other||!Array.isArray(other.saved)||!Array.isArray(other.quotes))return;
-   S.saved=other.saved;S.quotes=other.quotes;
-   bar();compose();drawSide();updateFind();
- });
 }
 function goLink(p,text,cls=''){return '<a class="'+cls+'" data-a="route" data-id="'+p+'" href="'+routePath(p)+'">'+text+'</a>'}
 function siteNav(){

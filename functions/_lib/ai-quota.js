@@ -17,7 +17,7 @@ function ceiling(value, fallback) {
   return /^[1-9]\d{0,3}$/.test(String(value)) ? Number(value) : fallback;
 }
 
-function networkKey(request) {
+export function networkKey(request) {
   // Cloudflare overwrites this header on public edge traffic. Never trust X-Forwarded-For.
   const ip = request.headers.get('CF-Connecting-IP')?.trim().toLowerCase();
   if (!ip || !/^[a-f0-9:.]{2,45}$/.test(ip)) throw new Error('Missing edge network');

@@ -90,7 +90,12 @@ const { book } = Astro.props;
 
     fetch('/api/auth/me').then((r) => r.json()).then((data) => {
       if (data.user) {
-        if (loginHint) loginHint.innerHTML = `已登录：${data.user.email} · <a href="/account/">会员中心</a>`;
+        if (loginHint) {
+          const link = document.createElement('a');
+          link.href = '/account/';
+          link.textContent = '会员中心';
+          loginHint.replaceChildren('已登录 · ' + (data.user.email || '手机用户') + ' · ', link);
+        }
       } else if (loginHint) {
         loginHint.innerHTML = `还不是会员？<a href="/account/register/">免费注册</a> 或 <a href="/account/login/">登录</a>`;
       }

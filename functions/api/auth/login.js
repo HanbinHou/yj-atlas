@@ -1,5 +1,6 @@
+import { checkEmailLimit } from '../../_lib/member-rate.js';
 import {
-  json, sameOrigin, normalizeEmail, verifyPassword,
+  json, sameOrigin, normalizeEmail, verifyPassword, phoneOnly, validEmail,
   createSession, sessionCookie,
 } from '../../_lib/auth.js';
 
@@ -14,9 +15,16 @@ export async function onRequestPost({ request, env }) {
     return json({ error: '请求格式错误' }, 400);
   }
 
-  const email = normalizeEmail(body.email);
-  const password = String(body.password || '');
+  const email = normalizeEmail(body?.email);
+  const password = String(body?.password || '');
   if (!email || !password) return json({ error: '请输入邮箱和密码' }, 400);
+  if (phoneOnly(email) || !validEmail(email) || password.length > 72)
+    return json({ error: '邮箱或密码不正确' }, 401);
+
+  try {
+    const limited = await checkEmailLimit({request,env}, 'login', email);
+    if (limited) return limited;
+  } catch { return json({ error: '会员服务暂时无法连接，请稍后重试。' }, 503); }
 
   const user = await env.DB.prepare(
     'SELECT id, email, name, password_hash, status FROM users WHERE email = ?'
