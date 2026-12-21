@@ -34,7 +34,7 @@ async function simulator(url,init) {
     assert.equal(u.origin,'https://dypnsapi.aliyuncs.com');
     const h = init.headers, params = u.searchParams;
     assert.equal(init.method,'POST');
-    assert.equal(init.redirect,'error');
+    assert.equal(init.redirect,'manual');
     const fields = {...h,host:u.hostname};
     const names = Object.keys(fields).filter(k=>k==='host'||k.startsWith('x-acs-')).sort();
     const lines=names.map(k=>k+':'+fields[k]+'\n').join('');

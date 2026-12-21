@@ -34,10 +34,13 @@
 node --test scripts/test_atlas_quota.mjs scripts/test_atlas_owner_api.mjs scripts/test_atlas_13_rank.mjs scripts/test_atlas_workspace_sync.mjs
 node scripts/check_workspace_d1.mjs
 node scripts/check_phone_d1.mjs
+node scripts/check_phone_worker.mjs
 npm.cmd run build
 wrangler.cmd d1 execute yj-atlas-members --local --persist-to ../16-Atlas-sync/local-qa --file ./migrations/0001_members.sql
 wrangler.cmd pages dev dist --persist-to ../16-Atlas-sync/local-qa --ip 127.0.0.1 --port 17991
 ~~~
+
+手机号测试需同时通过 D1 逻辑和 Workers 运行时两组检查。后者从 wrangler.toml 读取兼容日期，在本机 workerd 中调用发送和核验代码，拦截所有外部请求，检查正常响应和 307 跳转拒绝。旧版兼容日期不支持 `redirect: 'error'`，会在请求发出前报错。保留 `manual` 并拒绝所有跳转，避免转发签名和手机号。模拟通过后，仍需单独授权真机收码测试。
 
 在另一终端运行 `node scripts/check_cross_device.cjs`。两套独立的浏览器数据分别执行注册和登录，核实场地文字、整案、仅在正文出现的 C006、取消收藏及回读。该脚本固定访问本机。测试记录只允许使用隔离数据库。
 

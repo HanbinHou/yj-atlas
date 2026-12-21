@@ -46,9 +46,12 @@ async function rpc(env, action, fields) {
   headers.authorization = `${algorithm} Credential=${env.ALIYUN_ACCESS_KEY_ID},SignedHeaders=${names},Signature=${signature}`;
   headers.accept = 'application/json';
   delete headers.host; // fetch supplies the canonical host from the fixed HTTPS URL.
+  // On our Workers compatibility date redirect:'error' throws before sending.
+  // Never follow a redirect with a signed request, phone number or OTP.
   const response = await fetch(`https://${host}/?${query}`, {
-    headers, method:'POST', redirect:'error', signal:AbortSignal.timeout(9000),
+    headers, method:'POST', redirect:'manual', signal:AbortSignal.timeout(9000),
   });
+  if (response.status >= 300 && response.status < 400) throw Error('SMS provider redirect rejected');
   if (!response.ok) throw Error('SMS provider unavailable');
   const result = await response.json();
   if (result?.Success !== true || result?.Code !== 'OK' ||
