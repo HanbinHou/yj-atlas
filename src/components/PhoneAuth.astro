@@ -4,6 +4,7 @@ const { intent } = Astro.props;
 const bind = intent === 'bind';
 ---
 <div class="phone-auth" data-intent={intent}>
+  {!bind && <p class="phone-help">已有邮箱账号，还没绑定手机？<br/><a href="/account/login/?next=%2Faccount%2F%23phone-bind">先用邮箱登录并绑定手机</a>，保留原有场地和收藏。</p>}
   <p id="phone-state" role="status">正在检查短信服务…</p>
   <button type="button" id="phone-retry" class="line" hidden>重新检查</button>
   {bind && <button type="button" id="bind-phone" aria-controls="phone-form" aria-expanded="false" class="line" hidden>绑定手机号</button>}
@@ -21,11 +22,11 @@ const bind = intent === 'bind';
         <button type="button" id="send-code" class="line">获取验证码</button>
       </div>
     </div>
+    <p class="phone-note">{bind ? '请使用本人长期使用的号码。绑定后可用该号码登录当前账号。' : '未绑定的手机号首次验证后会创建新账号，账号间无法自动合并。'}号码将交由阿里云发送和核验验证码。</p>
     <p id="phone-info" role="status" hidden></p>
     <p id="phone-error" role="alert" hidden></p>
     <button type="submit" id="verify-code" disabled>{bind ? '验证并绑定' : '验证并登录'}</button>
   </form>
-  {!bind && <p class="phone-help">未注册的手机号首次验证后将创建账号。已有邮箱账号？请先<a href="/account/login/" data-email-login>用邮箱登录</a>，再去「我的账号」绑定手机，以便继续使用原来的场地和收藏。</p>}
 </div>
 
 <script>
@@ -57,7 +58,7 @@ const bind = intent === 'bind';
     if (!secs) window.clearInterval(timer);
     send.disabled = busy || !enabled || secs > 0;
     send.textContent = secs ? secs + ' 秒后重发' : sentTo ? '重新获取' : '获取验证码';
-    verify.disabled = busy || !enabled || !sentTo || sentTo !== readNumber();
+    verify.disabled = busy || !enabled || !sentTo || sentTo !== readNumber() || !/^\d{6}$/.test(code.value);
     phone.readOnly = code.readOnly = busy;
     if (bindToggle) bindToggle.disabled = busy;
     form.setAttribute('aria-busy', String(busy));
@@ -77,8 +78,8 @@ const bind = intent === 'bind';
       const res = await fetch('/api/auth/phone', { cache:'no-store', signal: AbortSignal.timeout(8000) });
       if (!res.ok) throw Error();
       const result = await res.json();
-      if (result.bound) {
-        message(state, binding ? '已绑定手机号 ' + (result.maskedPhone || '') : '你已登录。请先退出当前账号再切换。');
+      if (result.bound || (result.signedIn && !binding)) {
+        message(state, binding ? '已绑定手机号 ' + (result.maskedPhone || '') : '你已登录。请在会员中心绑定手机，或退出后切换账号。');
         return;
       }
       if (!result.enabled) {
@@ -88,7 +89,8 @@ const bind = intent === 'bind';
       enabled = true;
       form.hidden = binding;
       if (bindToggle) bindToggle.hidden = false;
-      message(state, binding ? '绑定后，用手机号或邮箱登录都能看到这个账号的收藏。' : '');
+      message(state, binding ? '绑定后，用手机号或邮箱登录都能看到原来的场地和收藏。' : '');
+      if (binding && location.hash === '#phone-bind') bindToggle?.click();
       refresh();
     } catch {
       message(state, '未能连接短信服务，请稍后重试。');
@@ -110,7 +112,7 @@ const bind = intent === 'bind';
     message(error);
     refresh();
   });
-  code.addEventListener('input', () => message(error));
+  code.addEventListener('input', () => { message(error); refresh(); });
   async function submit(action: 'send' | 'verify') {
     if (!enabled || busy || form.hidden || (action === 'send' ? send.disabled : verify.disabled)) return;
     const number = readNumber();
@@ -143,7 +145,8 @@ const bind = intent === 'bind';
         sentTo = number;
         code.value = '';
         cooldown(data.retryAfter || 60);
-        message(info, '验证码已发送，5 分钟内有效。请勿向他人透露。');
+        message(info, '请查收尾号 ' + number.slice(-4) + ' 的【恒创联众】短信。验证码 5 分钟内有效，请勿转告他人。');
+        code.readOnly = false;
         code.focus();
         return;
       }
@@ -153,7 +156,7 @@ const bind = intent === 'bind';
       if (binding) {
         form.hidden = true;
         if (bindToggle) bindToggle.hidden = true;
-        message(state, '已绑定手机号 ' + number.slice(0,3) + '****' + number.slice(-4));
+        message(state, '绑定成功。下次可用尾号 ' + number.slice(-4) + ' 的手机号或原邮箱登录。');
       } else {
         root.dispatchEvent(new Event('phone-verified', {bubbles:true}));
       }
@@ -177,7 +180,9 @@ const bind = intent === 'bind';
 <style>
   .phone-auth { font-size: .85rem; color: var(--color-text-secondary); }
   p { margin: 0; }
-  .phone-help { margin-top: .85rem; font-size: .82rem; }
+  .phone-help { margin-bottom: 1rem; padding: .65rem .8rem; background: var(--color-bg, #f8f7f4); font-size: .84rem; }
+  .phone-help a { text-decoration: underline; text-underline-offset: .18em; }
+  .phone-note { font-size: .78rem; line-height: 1.6; }
   a, #phone-error { color: #9d3929; }
   #phone-info { color: #2f654f; }
   #phone-form:not([hidden]) { display: grid; gap: 1rem; }

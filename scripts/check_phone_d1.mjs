@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { onRequestPost, onRequestGet } from '../functions/api/auth/phone.js';
 import { createSession, currentUser } from '../functions/_lib/auth.js';
+import { onRequest as workspace } from '../functions/api/workspace.js';
+import { onRequestGet as me } from '../functions/api/auth/me.js';
 
 const req = createRequire(import.meta.url);
 const {Miniflare} = req(req.resolve('miniflare', {
@@ -14,7 +16,8 @@ const {Miniflare} = req(req.resolve('miniflare', {
 const mf = new Miniflare({modules:true,script:'export default {fetch(){return new Response("local")}}',
   host:'127.0.0.1',compatibilityDate:'2026-07-25',d1Databases:['DB'],d1Persist:false});
 const original = globalThis.fetch;
-const origin = 'https://atlas-test.invalid';
+// In-memory Request objects only. No network connection to the real site.
+const origin = 'https://yjatlas.com';
 const code = String(randomInt(100000,999999));
 const wrong = String((Number(code)+1)%1000000).padStart(6,'0');
 const mobile = i=>'1300000'+String(i).padStart(4,'0');
@@ -80,7 +83,7 @@ try {
     const {cookie='',intent='login',action='send',phone:n=phone,from=origin,key=code,network=ip,config=env}=opts;
     const headers = {origin:from,cookie,'content-type':'application/json','cf-connecting-ip':network};
     const input=action==='status'?{}:{method:'POST',body:JSON.stringify({phone:n,code:key,intent,action})};
-    const request=new Request(origin+'/api/auth/phone',{headers,...input});
+    const request=new Request((opts.site || origin)+'/api/auth/phone',{headers,...input});
     const res=await (action==='status'?onRequestGet:onRequestPost)({env:config,request});
     if (issues.length) throw issues[0];
     const text=await res.text();
@@ -101,6 +104,9 @@ try {
     assert.equal(r.data.ok,true); return r.cookie;
   };
 
+  const site='https://preview.yj-atlas.pages.dev';
+  assert.equal((await call({site,from:site,action:'status'})).data.enabled,false);
+  assert.equal((await call({site,from:site})).status,503);
   const disabled={...env,PHONE_LOGIN_ENABLED:'0'};
   assert.equal((await status('',disabled)).data.enabled,false);
   assert.equal((await call({config:disabled})).status,503);
@@ -115,6 +121,7 @@ try {
   const pair=await Promise.all([call({phone:'+86 '+phone}),call()]);
   assert.deepEqual(pair.map(r=>r.status).sort(),[200,429]);
   const challenge=pair.find(r=>r.status===200).cookie;
+  assert.ok(pair.find(r=>r.status===429).data.retryAfter>0);
   assert.equal(sent,1);
   assert.equal((await verify('')).status,400);
   assert.equal((await verify(challenge,{phone:mobile(3)})).status,400);
@@ -127,6 +134,21 @@ try {
   const session=result.find(r=>r.status===200).cookie;
   const first=await account(session);
   assert.match(first.email,/@phone\.invalid$/);
+  const profile=await (await me({env,request:new Request(origin+'/api/auth/me',{headers:{cookie:session}})})).json();
+  assert.equal(profile.user.email,null);
+  assert.equal(profile.user.phoneOnly,true);
+  const place=async(cookie,userId)=>{
+    const request=new Request(origin+'/api/workspace',{
+      method:userId?'POST':'GET',
+      headers:{cookie,origin,'content-type':'application/json','x-atlas-client':'workspace'},
+      body:userId?JSON.stringify({userId,revision:0,name:'场地'+userId,facts:'保留入口',saved:['C','C006','P007']}):undefined
+    });
+    const response=await workspace({request,env});
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  const mobilePlace=await place(session,first.id);
+  assert.deepEqual(mobilePlace.saved,['C','C006','P007']);
   assert.equal((await status(session)).data.maskedPhone,'*******0001');
   assert.equal((await verify(challenge)).status,400);
   assert.equal((await call({cookie:session})).status,409);
@@ -135,6 +157,7 @@ try {
   const session2=await success({action:'verify',cookie:await success()});
   assert.notEqual(session2,session);
   assert.equal((await account(session2)).id,first.id);
+  assert.deepEqual(await place(session2),mobilePlace);
   assert.equal((await sql('SELECT count(*) AS n FROM users').first()).n,1);
   console.log('PASS phone registration, shared account, session, masking, concurrent sends and redemptions');
 
@@ -142,6 +165,8 @@ try {
   const owner=(await sql("SELECT id FROM users WHERE email='owner@example.invalid'").first()).id;
   const ownerSession='yj_session='+await createSession(env.DB,owner,new Request(origin));
   const bind={cookie:ownerSession,intent:'bind',phone:mobile(2)};
+  assert.deepEqual((await place(ownerSession)).saved,[]);
+  const originalPlace=await place(ownerSession,owner);
   const bindTicket=await success(bind);
   assert.equal((await verify(bindTicket,{phone:bind.phone})).status,400);
   const bindResult=await verify(ownerSession+'; '+bindTicket,bind);
@@ -153,6 +178,9 @@ try {
   const linkedLogin=await verify(linkedTicket,{phone:bind.phone});
   assert.equal((await account(linkedLogin.cookie)).id,owner);
   assert.equal((await account(linkedLogin.cookie)).email,'owner@example.invalid');
+  assert.deepEqual(await place(linkedLogin.cookie),originalPlace);
+  assert.deepEqual(await place(session2),mobilePlace);
+  console.log('PASS phone-only and linked email sessions recover their own site, case and photos');
   await sql("INSERT INTO users(email,password_hash) VALUES('another@example.invalid','!test')").run();
   const other=(await sql("SELECT id FROM users WHERE email='another@example.invalid'").first()).id;
   const otherSession='yj_session='+await createSession(env.DB,other,new Request(origin));
@@ -196,9 +224,14 @@ try {
   for(let i=0;i<7;i++) await success({phone:mobile(30+i),network:'2001:db8::'+i});
   assert.equal((await call({phone:mobile(39),network:'2001:db8::dead'})).status,429);
   await sql("INSERT INTO phone_challenges SELECT 'dup'||id,phone_hash,network_hash,created,attempts,stage FROM phone_challenges").run();
-  await sql("INSERT INTO phone_challenges SELECT 'add'||id,phone_hash,network_hash,created,attempts,stage FROM phone_challenges LIMIT 10").run();
+  await sql("INSERT INTO phone_challenges SELECT 'add'||id,phone_hash,network_hash,created,attempts,stage FROM phone_challenges LIMIT 9").run();
+  const lastSlot=await Promise.all([43,44].map(i=>call({network:'192.0.2.'+i,phone:mobile(i)})));
+  assert.deepEqual(lastSlot.map(r=>r.status).sort(),[200,429]);
   assert.equal((await call({network:'192.0.2.45',phone:mobile(45)})).status,429);
-  assert.equal(sent,20);
+  assert.equal(sent,21);
+  await sql('UPDATE phone_challenges SET created=created-86401').run();
+  await success({network:'192.0.2.45',phone:mobile(45)});
+  assert.equal(sent,22);
   assert.equal(issues.length,0);
   console.log('PASS expiry, attempts, secret mismatch, provider errors, phone/network/global caps. Zero external requests.');
 } finally {

@@ -77,8 +77,9 @@ const other = register ? 'login' : 'register';
   }
   const next = destination();
   other.search = '?next=' + encodeURIComponent(next);
-  const oldUserLogin = phonePanel.querySelector<HTMLAnchorElement>('[data-email-login]')!;
-  oldUserLogin.search = '?next=' + encodeURIComponent(next);
+  if (!registering && next === '/account/#phone-bind') {
+    document.querySelector('.auth-sub')!.textContent = '请先登录原邮箱账号，下一步绑定手机号。';
+  }
   function selectPhone(on: boolean) {
     if (button.disabled || phonePanel.querySelector('[aria-busy="true"]')) return;
     emailPanel.hidden = on;
@@ -89,11 +90,6 @@ const other = register ? 'login' : 'register';
   }
   emailTab.addEventListener('click', () => selectPhone(false));
   phoneTab.addEventListener('click', () => selectPhone(true));
-  if (!registering) oldUserLogin.addEventListener('click', (event) => {
-    event.preventDefault();
-    selectPhone(false);
-    form.querySelector<HTMLInputElement>('[name="email"]')!.focus();
-  });
   if (params.get('method') === 'phone') selectPhone(true);
   // Keep the workspace's sessionStorage handoff intact for both sign-in methods.
   phonePanel.addEventListener('phone-verified', () => location.assign(next));

@@ -30,7 +30,7 @@ import PhoneAuth from '../../components/PhoneAuth.astro';
         <button class="m-btn" id="logout-btn">退出登录</button>
       </div>
       <p id="logout-error" role="alert" hidden></p>
-      <section class="phone-bind">
+      <section class="phone-bind" id="phone-bind">
         <h2>手机号登录</h2>
         <PhoneAuth intent="bind" />
       </section>
@@ -53,6 +53,7 @@ import PhoneAuth from '../../components/PhoneAuth.astro';
       return;
     }
     profile.hidden = false;
+    if (location.hash === '#phone-bind') document.getElementById('phone-bind')?.scrollIntoView({block:'center'});
     document.getElementById('p-email')!.textContent = data.user.email || '未绑定邮箱';
     document.getElementById('p-name')!.textContent = data.user.name || (data.user.email ? '—' : '手机用户');
     document.getElementById('p-created')!.textContent = (data.user.createdAt || '').slice(0, 10) || '—';

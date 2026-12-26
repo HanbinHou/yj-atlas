@@ -3,6 +3,9 @@ import { networkKey } from '../../_lib/ai-quota.js';
 import { configured, mac, sendCode, checkCode } from '../../_lib/phone-provider.js';
 
 const cookieName = '__Host-atlas-sms';
+// Old Pages deployment URLs can outlive a production rollback. Keep billable
+// requests and the session cookies on the canonical Atlas site only.
+const active = (env,request) => new URL(request.url).origin === 'https://yjatlas.com' && configured(env);
 const unavailable = () => json({error:'手机号登录暂未开通，请使用邮箱。'},503);
 const denied = () => json({error:'验证码已失效或未在当前浏览器申请，请重新获取。'},400);
 const busy = () => json({error:'短信服务暂时不可用，请稍后再试或使用邮箱。'},503);
@@ -57,12 +60,12 @@ async function setup(env) {
 
 async function onRequestGet({env,request}) {
   const disabled = {enabled:false,bound:false,maskedPhone:null};
-  if (!configured(env)) return json(disabled);
+  if (!active(env,request)) return json(disabled);
   try {
     await setup(env);
     const user = await currentUser(request,env);
     const row = user && await env.DB.prepare('SELECT tail FROM phone_identities WHERE user_id=?').bind(user.id).first();
-    return json({enabled:true,bound:!!row,maskedPhone:row ? '*******'+row.tail : null});
+    return json({enabled:true,signedIn:!!user,bound:!!row,maskedPhone:row ? '*******'+row.tail : null});
   } catch {
     return json({...disabled,error:'手机号登录暂不可用。'},503);
   }
@@ -83,8 +86,13 @@ async function send({env,request},phone,phoneHash,id,token) {
       AND (SELECT count(*) FROM phone_challenges WHERE network_hash=?3 AND created>unixepoch()-3600) < 10
       AND (SELECT count(*) FROM phone_challenges) < 50`).bind(id,phoneHash,network),
   ]);
-  if (reservation.meta.changes !== 1)
-    return json({error:'已达到短信频率限制，请稍后再试或使用邮箱。'},429,{'retry-after':'60'});
+  if (reservation.meta.changes !== 1) {
+    const recent = await db.prepare('SELECT MAX(created)+60-unixepoch() AS remaining FROM phone_challenges WHERE phone_hash=?').bind(phoneHash).first();
+    if (recent?.remaining > 0) {
+      return json({error:'刚申请过验证码，请先查看短信。',retryAfter:recent.remaining},429,{'retry-after':String(recent.remaining)});
+    }
+    return json({error:'短信申请次数已达上限，请稍后再试。已有邮箱账号可以用邮箱登录。'},429);
+  }
   await sendCode(env,phone,id.slice(0,32));
   await db.prepare("UPDATE phone_challenges SET stage='ready' WHERE id=?").bind(id).run();
   return json({ok:true,retryAfter:60},200,{
@@ -136,7 +144,7 @@ async function onRequestPost(ctx) {
   const {env,request} = ctx;
   const origin = new URL(request.url).origin;
   if (request.headers.get('origin') !== origin) return json({error:'请从本站发起请求。'},403);
-  if (!configured(env)) return unavailable();
+  if (!active(env,request)) return unavailable();
   if (!/^application\/json\b/i.test(request.headers.get('content-type')||'') ||
       Number(request.headers.get('content-length')) > 1024) return json({error:'请求格式错误。'},400);
   let body;

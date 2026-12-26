@@ -18,13 +18,14 @@
 
 ## 手机登录的启用条件
 
-手机登录入口默认关闭。没有配置时不发送短信。仅支持中国大陆手机号。开通时使用[阿里云号码认证 PNVS](https://help.aliyun.com/zh/pnvs/use-cases/sms-verify-for-individual-developers)，签名与验证码模板须配套，模板参数为 code 和 min。授权只需 dypns:SendSmsVerifyCode 与 dypns:CheckSmsVerifyCode。真实发送会涉及服务商短信费用，需另行确认。
+仅 https://yjatlas.com 在生产开关启用时支持中国大陆手机验证码。未配置环境和 pages.dev 部署地址不提供短信发送。服务使用[阿里云号码认证 PNVS](https://help.aliyun.com/zh/pnvs/use-cases/sms-verify-for-individual-developers)，签名与验证码模板须配套，模板参数为 code 和 min。授权只需 dypns:SendSmsVerifyCode 与 dypns:CheckSmsVerifyCode。如更换签名，需同步修改 PhoneAuth 的收信提示和界面测试。
 
 1. 在 Pages 正式环境为本项目配置 ALIYUN_ACCESS_KEY_ID、ALIYUN_ACCESS_KEY_SECRET、ALIYUN_SMS_SIGN_NAME、ALIYUN_SMS_TEMPLATE_CODE 和随机生成、至少 32 字符的 PHONE_HMAC_SECRET。凭据只放受保护的服务端配置，不写入 Git、静态文件或聊天。不要在日志里记录原始短信请求。
 2. PHONE_HMAC_SECRET 用来标识手机号，应另行安全备份。已有绑定后不能直接替换。明确准备发短信后才将 PHONE_LOGIN_ENABLED 设为 1 并重新部署。0004 在首次启用时补建。未启用时不会创建新手机账号。
 3. 新用户首次用正确短信验证码登录时创建账号。已有用户先使用邮箱登录，在会员中心选择绑定手机号。绑定不转移既有账号，不自动合并两名用户。仅手机号的内部占位邮箱不能用于密码登录、收件或回访。
 4. 每个手机号 60 秒冷却，24 小时最多 5 次请求。每个网络 1 小时最多 10 次，全站 24 小时最多 50 次。未收到短信也可能占用尝试次数。验证码由服务商核验，本库仅保存关联摘要和尾号。
-5. 实际开通后再做本人真机收码、绑定、原账号收藏可见及退出后重登验收。测试环境结果不能代替运营商送达验证。
+5. 全站额度按滚动窗口共用，登录、注册与绑定均先占额度，再请求发送。按每条 0.06 元估算，50 条约 3 元，费用以[阿里云账单](https://help.aliyun.com/zh/pnvs/product-overview/product-pricing)为准。暂停时仅将正式环境 PHONE_LOGIN_ENABLED 改为 0 并重新部署，检查 /api/auth/phone 的 enabled 为 false。保留密钥和用户表，暂停期间纯手机账号无法重新登录。
+6. 入口为 /account/login/?method=phone。已有邮箱账号请点「先用邮箱登录并绑定手机」，登录后直达 /account/#phone-bind。仅在本人主动操作下做真实绑定和换设备验收。私测 03 只验收了短信到达和验证码核验，未创建或绑定用户。不要用真实手机号跑自动测试。
 
 ## 本地复测
 
@@ -36,6 +37,7 @@ node scripts/check_workspace_d1.mjs
 node scripts/check_phone_d1.mjs
 node scripts/check_phone_worker.mjs
 npm.cmd run build
+node scripts/check_phone_ui.cjs
 wrangler.cmd d1 execute yj-atlas-members --local --persist-to ../16-Atlas-sync/local-qa --file ./migrations/0001_members.sql
 wrangler.cmd pages dev dist --persist-to ../16-Atlas-sync/local-qa --ip 127.0.0.1 --port 17991
 ~~~
